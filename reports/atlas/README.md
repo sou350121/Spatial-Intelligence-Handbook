@@ -4,7 +4,7 @@
 > The point is not the list — it is the **drift**: watch where mass accumulates on the
 > paradigm axis (geometric → … → world-model-as-policy) as the field moves.
 
-**Coverage:** 4761 papers · 2026-07-08 → 2026-11-20 · ⚡ 357 · 🔧 3123 · 📖 1281
+**Coverage:** 4825 papers · 2026-07-08 → 2026-11-23 · ⚡ 364 · 🔧 3169 · 📖 1292
 
 > Seed corpus — grows every weekday as the daily pipeline runs. Machine-readable source: [`atlas.jsonl`](./atlas.jsonl).
 
@@ -16,13 +16,13 @@ _The money axis. Ordered classical → frontier; read the mass migrating rightwa
 
 ```
 axis value                 count
-geometric                  ██████·················· 313
-learned                    ███████████████████····· 1021
-hybrid                     ████████████············ 656
-generative                 ██████·················· 307
+geometric                  ██████·················· 320
+learned                    ███████████████████····· 1035
+hybrid                     ████████████············ 665
+generative                 ██████·················· 312
 3R-SLAM-hybrid             ························ 15
-VLA                        ████████████████████████ 1293
-world-model-as-policy      █████████··············· 474
+VLA                        ████████████████████████ 1311
+world-model-as-policy      █████████··············· 485
 ```
 
 ### Paradigm drift by week
@@ -32,44 +32,44 @@ the lower rows getting heavier week over week. (`·` = 0; **total** = weekly sam
 
 > Historical recovery: 317 late-imported records count toward total coverage and axis distributions, but are excluded from weekly drift and recent frontier picks. `date` is the handbook ingestion date; original submission dates are in `published_at`.
 
-| paradigm \ week | W40 | W41 | W42 | W43 | W44 | W45 | W46 | W47 |
+| paradigm \ week | W41 | W42 | W43 | W44 | W45 | W46 | W47 | W48 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| geometric | 13 | 13 | 8 | 18 | 24 | 23 | 14 | 19 |
-| learned | 51 | 50 | 26 | 84 | 76 | 67 | 43 | 54 |
-| hybrid | 38 | 34 | 17 | 60 | 30 | 39 | 32 | 21 |
-| generative | 13 | 11 | 13 | 24 | 8 | 14 | 20 | 24 |
-| 3R-SLAM-hybrid | 1 | · | 1 | · | · | · | · | · |
-| VLA | 96 | 87 | 65 | 111 | 82 | 75 | 54 | 84 |
-| world-model-as-policy | 28 | 28 | 23 | 34 | 23 | 29 | 13 | 34 |
-| **total** | **240** | **223** | **153** | **331** | **243** | **247** | **176** | **236** |
+| geometric | 13 | 8 | 18 | 24 | 23 | 14 | 19 | 7 |
+| learned | 50 | 26 | 84 | 76 | 67 | 43 | 54 | 14 |
+| hybrid | 34 | 17 | 60 | 30 | 39 | 32 | 21 | 9 |
+| generative | 11 | 13 | 24 | 8 | 14 | 20 | 24 | 5 |
+| 3R-SLAM-hybrid | · | 1 | · | · | · | · | · | · |
+| VLA | 87 | 65 | 111 | 82 | 75 | 54 | 84 | 18 |
+| world-model-as-policy | 28 | 23 | 34 | 23 | 29 | 13 | 34 | 11 |
+| **total** | **223** | **153** | **331** | **243** | **247** | **176** | **236** | **64** |
 
 ## Time axis — batch → streaming frontier
 
 ```
 axis value                 count
-filter-streaming           ████████████············ 592
+filter-streaming           ████████████············ 604
 fixed-lag                  █······················· 36
-incremental                ██████████·············· 526
-per-scene                  ████████████████········ 828
-feed-forward               ████████████████████████ 1216
-temporal-transformer-rolling ███████████············· 582
+incremental                ██████████·············· 534
+per-scene                  ████████████████········ 833
+feed-forward               ████████████████████████ 1238
+temporal-transformer-rolling ████████████············ 594
 ```
 
 ## Problem axis — what is being solved
 
 ```
 axis value                 count
-VLA                        ████████████████████████ 1632
-navigation                 ███████████············· 736
-spatial-reasoning          ██████·················· 377
-reconstruction             ████···················· 295
-pose                       ███····················· 226
-tracking                   ██······················ 148
-mapping                    █······················· 91
-VSLAM                      █······················· 79
-depth                      █······················· 62
-VIO                        █······················· 62
-occupancy                  ························ 22
+VLA                        ████████████████████████ 1655
+navigation                 ███████████············· 748
+spatial-reasoning          ██████·················· 382
+reconstruction             ████···················· 299
+pose                       ███····················· 231
+tracking                   ██······················ 151
+mapping                    █······················· 92
+VSLAM                      █······················· 82
+depth                      █······················· 64
+VIO                        █······················· 64
+occupancy                  ························ 23
 SfM                        ························ 15
 VO                         ························ 13
 ```
@@ -78,30 +78,30 @@ VO                         ························ 13
 
 ```
 axis value                 count
-feature-grid               ████████████████████████ 1068
-scene-graph                ████████················ 360
-pointmap                   ██████·················· 277
-sparse                     █████··················· 236
-3DGS                       █████··················· 217
-mesh                       ███····················· 143
-BEV                        ███····················· 117
-voxel                      ██······················ 92
-implicit-sdf               █······················· 48
+feature-grid               ████████████████████████ 1085
+scene-graph                ████████················ 363
+pointmap                   ██████·················· 284
+sparse                     █████··················· 242
+3DGS                       █████··················· 218
+mesh                       ███····················· 145
+BEV                        ███····················· 119
+voxel                      ██······················ 96
+implicit-sdf               █······················· 49
 NeRF                       █······················· 30
-HD-map                     █······················· 23
+HD-map                     █······················· 24
 ```
 
 ## Sensor axis
 
 ```
 axis value                 count
-mono                       ████████████████████████ 1570
-multi-modal                ██████████████████······ 1167
-RGBD                       ██████·················· 423
-LiDAR                      █······················· 94
-IMU                        █······················· 48
-event                      █······················· 45
-stereo                     █······················· 43
+mono                       ████████████████████████ 1587
+multi-modal                ██████████████████······ 1185
+RGBD                       ██████·················· 428
+LiDAR                      █······················· 97
+IMU                        █······················· 50
+event                      █······················· 46
+stereo                     █······················· 45
 4D-radar                   ························ 24
 sonar                      ························ 10
 ```
@@ -110,22 +110,22 @@ sonar                      ························ 10
 
 ## ⚡ Leading edge (recent frontier-paradigm breakthroughs)
 
+- **[Going with the Flow: Koopman Behavioral Models as Pseudo Planners for Visuo-Motor Dexterity](https://arxiv.org/abs/2602.07413)** — `world-model-as-policy` · 2026-11-23
+  - _提出 Unified Behavioral Models，把靈巧操作策略從反應式固定 horizon action chunking 改寫為視覺流—動作流耦合的行為動力系統，並以 Koopman 潛在線性模型作 pseudo planner，開了一條以結構化動力學換取時序一致性與反應性的新策略軸。_
+- **[Skill-JEPA: Learning Planner-Aligned Action Spaces for World Models](https://arxiv.org/abs/2611.26825)** — `world-model-as-policy` · 2026-11-23
+  - _Skill-JEPA 點名並修補了 world-model 規劃中長期被忽略的軸：planner 從高斯分佈取樣的候選與模型訓練時看到的結構化 state-dependent action 分佈錯配；它用 state-conditioned VAE 把短動作序列壓成 latent skill，並令其 prior 與 planner 的取樣分佈同為高斯，使 planner 的候選落在模型可信區間內。這不是換場景套用，而是重新設計 world model 的 action interface（planner-aligned action space），並在 3 個 JEPA 模型、4 個 planner 上讓成功率隨目標距離增加而穩定提升（42%→62%）。_
+- **[Coherent Moment Propagation: Epistemic Uncertainty for Pre-trained Robot Policies](https://arxiv.org/abs/2611.26855)** — `generative` · 2026-11-23
+  - _在 flow-matching policy 的 epistemic uncertainty 這條軸上，先證明 BayesDiff 的總變異隨 Euler 步數以 O(1/T) 衰減，再用 state–weight cross-covariance 的 CoMP 遞迴修正既有 test-time estimator 嚴重低估的問題，屬於新的不確定度傳播方法軸。_
+- **[FlowScope: 3D Scene Flow Pretraining Improves Surgical Robot Policies](https://arxiv.org/abs/2611.26865)** — `world-model-as-policy` · 2026-11-23
+  - _首創以 metric 3D scene flow 預測作為策略主幹的自監督預訓練軸，讓無標註臨床立體視頻可直接轉化為操作能力（針夾取 54%→90%），並以消融定量證明「尺度化 3D 運動」才是可遷移的空間信號（kinematics／2D tracks／單獨 depth／scale-free flow 皆顯著較弱），為「策略該用何種空間監督預訓練」這一既有爭議給出可量化答案。_
+- **[Tripwire: Robot Agents that Program Their Own Interrupts under Human Disturbance](https://arxiv.org/abs/2611.27182)** — `VLA` · 2026-11-23
+  - _在 agent↔policy 的耦合軸上開新徑：把 turn-based/固定頻率呼叫改為 agent 每次自行生成 event-driven tripwire 監控程式，policy 執行期間持續以輕量 VLM 查詢判斷是否中斷，解了既有 harness 在呼叫返回前無法重新決策的盲區（人機接觸率減半）。_
+- **[Ego2Ego: Generative Visual Perspective Taking Across Collaborators](https://arxiv.org/abs/2611.27459)** — `generative` · 2026-11-23
+  - _把 visual perspective taking 從離散 VQA／幾何重建推進到「生成協作者視角的連續第一人稱影片」這條新能力軸，且不需外部觀察相機，僅以共享 3D 幾何（scene coordinate map 渲染 + 3D ray-space 跨視角 token 對齊 + ego 視覺記憶補足視野外區域）作為跨視角生成的空間錨，屬此前做不到的任務級能力。_
+- **[Ego4Gen: Generating Geometry-Grounded Motion Tokens as a World-Action Interface](https://arxiv.org/abs/2611.27513)** — `world-model-as-policy` · 2026-11-23
+  - _提出以幾何(multi-frame 稠密 pointmap)+scene-flow 的 4D motion latent 作為 world-action interface，取代 latent-action / video-latent 介面，並示範此表徵在 OOD 與 closed-loop 控制上優於既有介面——開了一條新的『世界模型→動作』中介表徵軸。_
 - **[TacInno: Teaching Vision-Language-Action Models the Contact Dynamics Beyond Vision and Action](https://arxiv.org/abs/2611.26405)** — `VLA` · 2026-11-20
   - _以「視覺+動作無法解釋的殘差」重新定義觸覺監督：把觸覺訊號減去可由 vision/action 預測的部分（tactile innovation），僅作為離散 code 的輔助預測目標、部署時零額外模組——這是新的監督軸，直接解掉「視觸 VLA 實務上忽略觸覺輸入、增益不穩」這個既有痛點，而非又一次把觸覺塞進 VLA 的應用堆疊。_
-- **[How Uncertain Is My Action? Self-Correcting Visual Planning with Frozen World Models](https://arxiv.org/abs/2611.23620)** — `world-model-as-policy` · 2026-11-19
-  - _首創「反向執行凍結世界模型」的位移分數（只保留位移可產生的殘差，並以局部最優檢定＋Cramér-Rao 誤差棒估計），讓凍結 world-model planner 在部署時自行偵測/命名/補償執行器位移——開了一條「世界模型自我監測與自我修正」的新軸，且真機把 36mm 誤差降到 3-5mm。_
-- **[CoBoVLA: Decoupling Language from Action with Discrete Codes for Robust and Interpretable Robot Manipulation](https://arxiv.org/abs/2611.22395)** — `VLA` · 2026-11-18
-  - _以共享離散 step code 作為語言與動作之間的瓶頸，將 VLA 拆成語言理解、視覺規劃與語言無關 actor，開出可逐階段歸因且抗指令改寫的新方法軸，解了既有 VLA 對 paraphrase 敏感與失敗不可定位的問題。_
-- **[Body Schema Policy: Body as the Vision-Action Interface for Efficient Robot Loco-Manipulation](https://arxiv.org/abs/2611.22713)** — `generative` · 2026-11-18
-  - _把「身體圖式」做成具體架構：將 joint/link token 掛在運動學樹上、以 screw motion 在連桿間傳遞特徵，並讓 body-queried vision 由各身體部位自行檢索視覺證據——用結構先驗換掉參數規模（75× 更少參數匹配 Ψ0），且無空間監督即湧現部位專屬視覺讀出，開了一條 morphology-grounded vision-action 介面新軸，而非又一個 VLA/擴散策略的應用。_
-- **[CaFe: Causally Faithful Conditional Traffic Scenario Generation](https://arxiv.org/abs/2611.22855)** — `generative` · 2026-11-18
-  - _提出「intent leakage / 因果忠實性」這條新軸：以配對干預測試量化「周遭車輛只應對可觀察的公開意圖反應」，並用限縮於 public beliefs 的 dual-stream diffusion-forcing 閉環模擬器，解決既有生成式交通模擬無法量測也無法避免的過早反應問題。_
-- **[Training Reasoning Models in Simulation to Natively Use Real Robots](https://arxiv.org/abs/2611.18562)** — `VLA` · 2026-11-16
-  - _首次證明「reasoning model 即 robot-use agent」這條新軸：不做示範模仿、不接 harness 或 action head，純以模擬環境 RL（RURL）訓練 27B 開放權重模型輸出路徑（end-effector pose），並 zero-shot 遷移到未見機體與真機（真機 0%→60%、LIBERO 1.6%→74.4%），把「跨具身推理式策略」由封閉前沿模型獨有能力變成可複現的訓練範式。_
-- **[ActionCodec2: A Streaming Action Tokenizer](https://arxiv.org/abs/2611.15490)** — `VLA` · 2026-11-13
-  - _首個串流式 action tokenizer：以 residual-relative 量化＋幾何覆蓋推導最小 motion primitive 集，把 action chunk 從「必須整塊解碼才能執行」改為增量釋放且重建誤差有界，令 VLA 首次能在單一 chunk 內做閉環狀態回饋——新軸在時間契約（chunk-decode → streaming/anytime decoding），非應用或刷分。_
-- **[How Much of Your VLA Is kNN](https://arxiv.org/abs/2611.13160)** — `VLA` · 2026-11-11
-  - _以「檢索即策略」的極簡 kNN 動作塊重用（無訓練達 91.7% LIBERO、擾動下最穩）量化回答了 VLA 泛化還是記憶這個懸而未決的爭議，並提出 LAC 這個可在離線預測成功率的表徵局部性指標，開出「把 VLM backbone 訓練成好的檢索鍵」這條有別於端到端策略學習的新方法軸。_
 
 ---
 
