@@ -20,6 +20,7 @@ These mirror VLA-Handbook's `reports/` layout. 管線程式 [`scripts/pulsar/`](
 
 | 类型 | 日期 | 报告 |
 |---|---|---|
+| 日报 | 2026-12-01 | [阅读](./spatial-daily/2026-12-01.md) |
 | 日报 | 2026-11-30 | [阅读](./spatial-daily/2026-11-30.md) |
 | 日报 | 2026-11-26 | [阅读](./spatial-daily/2026-11-26.md) |
 | 日报 | 2026-11-25 | [阅读](./spatial-daily/2026-11-25.md) |
@@ -33,7 +34,6 @@ These mirror VLA-Handbook's `reports/` layout. 管線程式 [`scripts/pulsar/`](
 | 日报 | 2026-11-11 | [阅读](./spatial-daily/2026-11-11.md) |
 | 日报 | 2026-11-09 | [阅读](./spatial-daily/2026-11-09.md) |
 | 日报 | 2026-11-06 | [阅读](./spatial-daily/2026-11-06.md) |
-| 日报 | 2026-11-05 | [阅读](./spatial-daily/2026-11-05.md) |
 | 周报 | 2026-W48 | [阅读](./weekly/2026-W48.md) |
 | 周报 | 2026-W47 | [阅读](./weekly/2026-W47.md) |
 | 周报 | 2026-W46 | [阅读](./weekly/2026-W46.md) |

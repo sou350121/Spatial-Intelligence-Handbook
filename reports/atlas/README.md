@@ -4,7 +4,7 @@
 > The point is not the list — it is the **drift**: watch where mass accumulates on the
 > paradigm axis (geometric → … → world-model-as-policy) as the field moves.
 
-**Coverage:** 5065 papers · 2026-07-08 → 2026-11-30 · ⚡ 387 · 🔧 3329 · 📖 1349
+**Coverage:** 5117 papers · 2026-07-08 → 2026-12-01 · ⚡ 388 · 🔧 3363 · 📖 1366
 
 > Seed corpus — grows every weekday as the daily pipeline runs. Machine-readable source: [`atlas.jsonl`](./atlas.jsonl).
 
@@ -16,13 +16,13 @@ _The money axis. Ordered classical → frontier; read the mass migrating rightwa
 
 ```
 axis value                 count
-geometric                  ██████·················· 333
-learned                    ███████████████████····· 1081
-hybrid                     ████████████············ 706
-generative                 ██████·················· 332
+geometric                  ██████·················· 334
+learned                    ███████████████████····· 1101
+hybrid                     ████████████············ 710
+generative                 ██████·················· 337
 3R-SLAM-hybrid             ························ 16
-VLA                        ████████████████████████ 1394
-world-model-as-policy      █████████··············· 521
+VLA                        ████████████████████████ 1409
+world-model-as-policy      █████████··············· 528
 ```
 
 ### Paradigm drift by week
@@ -34,40 +34,40 @@ the lower rows getting heavier week over week. (`·` = 0; **total** = weekly sam
 
 | paradigm \ week | W42 | W43 | W44 | W45 | W46 | W47 | W48 | W49 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| geometric | 8 | 18 | 24 | 23 | 14 | 19 | 18 | 2 |
-| learned | 26 | 84 | 76 | 67 | 43 | 54 | 51 | 9 |
-| hybrid | 17 | 60 | 30 | 39 | 32 | 21 | 40 | 10 |
-| generative | 13 | 24 | 8 | 14 | 20 | 24 | 20 | 5 |
+| geometric | 8 | 18 | 24 | 23 | 14 | 19 | 18 | 3 |
+| learned | 26 | 84 | 76 | 67 | 43 | 54 | 51 | 29 |
+| hybrid | 17 | 60 | 30 | 39 | 32 | 21 | 40 | 14 |
+| generative | 13 | 24 | 8 | 14 | 20 | 24 | 20 | 10 |
 | 3R-SLAM-hybrid | 1 | · | · | · | · | · | 1 | · |
-| VLA | 65 | 111 | 82 | 75 | 54 | 84 | 76 | 26 |
-| world-model-as-policy | 23 | 34 | 23 | 29 | 13 | 34 | 41 | 6 |
-| **total** | **153** | **331** | **243** | **247** | **176** | **236** | **247** | **58** |
+| VLA | 65 | 111 | 82 | 75 | 54 | 84 | 76 | 41 |
+| world-model-as-policy | 23 | 34 | 23 | 29 | 13 | 34 | 41 | 13 |
+| **total** | **153** | **331** | **243** | **247** | **176** | **236** | **247** | **110** |
 
 ## Time axis — batch → streaming frontier
 
 ```
 axis value                 count
-filter-streaming           ████████████············ 638
+filter-streaming           ████████████············ 648
 fixed-lag                  █······················· 38
-incremental                ██████████·············· 570
-per-scene                  ████████████████········ 862
-feed-forward               ████████████████████████ 1319
-temporal-transformer-rolling ███████████············· 631
+incremental                ██████████·············· 580
+per-scene                  ████████████████········ 868
+feed-forward               ████████████████████████ 1333
+temporal-transformer-rolling ████████████············ 640
 ```
 
 ## Problem axis — what is being solved
 
 ```
 axis value                 count
-VLA                        ████████████████████████ 1773
-navigation                 ███████████············· 789
-spatial-reasoning          ██████·················· 410
-reconstruction             ████···················· 312
-pose                       ███····················· 236
-tracking                   ██······················ 158
+VLA                        ████████████████████████ 1792
+navigation                 ███████████············· 797
+spatial-reasoning          ██████·················· 419
+reconstruction             ████···················· 320
+pose                       ███····················· 237
+tracking                   ██······················ 159
 mapping                    █······················· 101
-VSLAM                      █······················· 84
-depth                      █······················· 66
+VSLAM                      █······················· 87
+depth                      █······················· 68
 VIO                        █······················· 65
 occupancy                  ························ 26
 SfM                        ························ 15
@@ -78,27 +78,27 @@ VO                         ························ 15
 
 ```
 axis value                 count
-feature-grid               ████████████████████████ 1155
-scene-graph                ████████················ 377
-pointmap                   ██████·················· 299
-sparse                     █████··················· 251
-3DGS                       █████··················· 231
-mesh                       ███····················· 154
+feature-grid               ████████████████████████ 1173
+scene-graph                ████████················ 379
+pointmap                   ██████·················· 306
+sparse                     █████··················· 254
+3DGS                       █████··················· 234
+mesh                       ███····················· 155
 BEV                        ███····················· 124
 voxel                      ██······················ 103
-implicit-sdf               █······················· 51
+implicit-sdf               █······················· 52
 NeRF                       █······················· 30
-HD-map                     ························ 24
+HD-map                     █······················· 25
 ```
 
 ## Sensor axis
 
 ```
 axis value                 count
-mono                       ████████████████████████ 1684
-multi-modal                ██████████████████······ 1264
-RGBD                       ██████·················· 446
-LiDAR                      █······················· 102
+mono                       ████████████████████████ 1709
+multi-modal                ██████████████████······ 1279
+RGBD                       ██████·················· 452
+LiDAR                      █······················· 103
 IMU                        █······················· 51
 event                      █······················· 47
 stereo                     █······················· 46
@@ -110,6 +110,8 @@ sonar                      ························ 11
 
 ## ⚡ Leading edge (recent frontier-paradigm breakthroughs)
 
+- **[Deploying Embodied Model with Online Residual Imitation](https://arxiv.org/abs/2611.40852)** — `VLA` · 2026-12-01
+  - _在 deployment-time online residual imitation 這條新軸上，提出「不把 base model 的 action 餵給 residual head」來解 causal confusion，使黑盒、不可微的 VLA/WAM 能在操作員線上修正中增量適應，而不需重訓、reward 或存取模型內部。_
 - **[What Transfers from Judging Grasps? Graded Action Assessment as Pre-Training for Vision-Language-Action Models](https://arxiv.org/abs/2611.35161)** — `VLA` · 2026-11-30
   - _開了一條新的 VLA 預訓練軸：以「評分式動作評估」（對毫米/度數級 near-miss 候選 grasp 給 graded viability + 接觸幾何推理 trace）取代描述式目標，並用 correspondence-breaking 對照證明是 graded 評估信號本身（而非預測碰撞/穩定性或排序獎勵）在遷移——對「何種預訓練信號能遷移到 VLA」這個既有未解問題給出可量化的解。_
 - **[Benchmarking Without Teaching: Unlearnable Robotic Demonstrations for Vision-Language-Action Models](https://arxiv.org/abs/2611.35392)** — `VLA` · 2026-11-30
@@ -124,8 +126,6 @@ sonar                      ························ 11
   - _⚡：把 world model 的內部狀態從 pixel/latent 改為顯式 3D Gaussian primitives，直接預測 action-conditioned Gaussian 狀態並可任意視角 rasterize，開闢「3DGS 作為 world-model 狀態表徵」的新軸，同時支撐即時 3D 想像與 policy。_
 - **[Escapingthe instruction blackhole of vision-language-action policies via optimal-transport wormholes](https://arxiv.org/abs/2611.34280)** — `VLA` · 2026-11-26
   - _提出 instruction black hole 的形式化與 optimal-transport 狀態重定位，首度讓凍結的 VLA 策略能在執行中切換指令，開闢測試時狀態重定位這條新能力軸。_
-- **[Beyond Natural-Language Instructions: Temporal Logic as a Task Language for VLA Models with Visual-Logical Fusion](https://arxiv.org/abs/2611.34352)** — `VLA` · 2026-11-26
-  - _以時序邏輯取代自然語言作為 VLA 任務介面，並用型別圖編碼器與視覺-邏輯融合把長時序與邏輯依賴顯式注入策略，開闢「任務語言」這條新軸；LIBERO-Mem 無觀測歷史下 65.0% vs 45.0% 展示既有 NL-VLA 做不到的能力。_
 
 ---
 
