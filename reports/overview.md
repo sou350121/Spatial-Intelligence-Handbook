@@ -53,13 +53,13 @@ These mirror VLA-Handbook's `reports/` layout. 管線程式 [`scripts/pulsar/`](
 | 周报 | 2026-W30 | [阅读](./weekly/2026-W30.md) |
 | 周报 | 2026-W29 | [阅读](./weekly/2026-W29.md) |
 | 周报 | 2026-W28 | [阅读](./weekly/2026-W28.md) |
+| 产业信号 | 2026-12-01 | [阅读](./curated-signal/2026-12-01.md) |
 | 产业信号 | 2026-11-30 | [阅读](./curated-signal/2026-11-30.md) |
 | 产业信号 | 2026-11-27 | [阅读](./curated-signal/2026-11-27.md) |
 | 产业信号 | 2026-11-26 | [阅读](./curated-signal/2026-11-26.md) |
 | 产业信号 | 2026-11-25 | [阅读](./curated-signal/2026-11-25.md) |
 | 产业信号 | 2026-11-24 | [阅读](./curated-signal/2026-11-24.md) |
 | 产业信号 | 2026-11-23 | [阅读](./curated-signal/2026-11-23.md) |
-| 产业信号 | 2026-11-20 | [阅读](./curated-signal/2026-11-20.md) |
 
 完整归档：[GitHub reports](https://github.com/sou350121/Spatial-Intelligence-Handbook/tree/main/reports)。
 
