@@ -15,9 +15,14 @@ Usage:
 """
 from __future__ import annotations
 import argparse
+import hashlib
+from html.parser import HTMLParser
 import json
 import re
+import subprocess
 import sys
+import tempfile
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -134,17 +139,82 @@ def call_qwen(system: str, user: str, api_key: str, model=GEN_MODEL,
                      qwen_model=model, label="dissection")
 
 
+def _pdf_fulltext(arxiv_id: str) -> tuple[str, str]:
+    """Official PDF fallback for papers for which arXiv has no HTML rendition."""
+    url = f"https://arxiv.org/pdf/{arxiv_id}"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 PulsarSpatial/1.0"})
+    limit = 25_000_000
+    with urllib.request.urlopen(req, timeout=40) as response:
+        data = response.read(limit + 1)
+    if len(data) > limit or not data.startswith(b"%PDF-"):
+        raise ValueError("Official full text is not a bounded PDF")
+    with tempfile.TemporaryDirectory(prefix="pulsar-spatial-pdf-") as temp:
+        paper = Path(temp) / "paper.pdf"
+        paper.write_bytes(data)
+        result = subprocess.run(
+            ["pdftotext", "-layout", "-enc", "UTF-8", str(paper), "-"],
+            capture_output=True, check=True, timeout=30,
+        )
+    body = result.stdout.decode("utf-8", "strict")
+    # Match the actual first-page arXiv stamp, not a cited paper in references.
+    stamps = re.findall(r"arXiv:\s*(\d{4}\.\d{4,5}(?:v\d+)?)", body.split("\f", 1)[0])
+    requested = re.sub(r"v\d+$", "", arxiv_id)
+    if any(re.sub(r"v\d+$", "", x) != requested for x in stamps):
+        raise ValueError("Official PDF paper identity does not match")
+    title = arxiv_id
+    if not stamps:
+        # Some official PDFs have no arXiv stamp. Bind the first-page title to
+        # the official abstract page's exact id and PDF link instead.
+        class Meta(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.fields = {}
+            def handle_starttag(self, tag, attrs):
+                values = dict(attrs)
+                if tag == "meta" and values.get("name", "").startswith("citation_"):
+                    self.fields.setdefault(values["name"], []).append(values.get("content", ""))
+        req = urllib.request.Request(f"https://arxiv.org/abs/{arxiv_id}",
+                                     headers={"User-Agent": "Mozilla/5.0 PulsarSpatial/1.0"})
+        with urllib.request.urlopen(req, timeout=40) as response:
+            metadata = response.read(1_000_001)
+        parser = Meta()
+        parser.feed(metadata.decode("utf-8", "strict"))
+        fields = parser.fields
+        titles = fields.get("citation_title", [])
+        normalize = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
+        if (len(metadata) > 1_000_000 or fields.get("citation_arxiv_id") != [requested]
+                or fields.get("citation_pdf_url") != [f"https://arxiv.org/pdf/{requested}"]
+                or len(titles) != 1 or len(normalize(titles[0])) < 20
+                or normalize(titles[0]) not in normalize(body.split("\f", 1)[0][:5000])):
+            raise ValueError("Official PDF title/metadata identity does not match")
+        title = titles[0]
+    if len(re.sub(r"\s+", "", body)) < 3000 or "\x00" in body:
+        raise ValueError("Official PDF has insufficient readable full text")
+    print(f"fulltext source=arxiv-pdf id={arxiv_id} bytes={len(data)} "
+          f"sha256={hashlib.sha256(data).hexdigest()}", file=sys.stderr)
+    # The title is present in the paper text. Do not guess one from layout lines.
+    return title, body
+
+
 def fetch_fulltext(arxiv_id: str, cap: int = FULLTEXT_CAP) -> tuple[str, str]:
     """arxiv HTML -> (title, trimmed plain text). Cuts references/appendix.
     `cap` can be raised for auditing (so results tables past 30k are visible)."""
+    if not re.fullmatch(r"\d{4}\.\d{4,5}(?:v\d+)?", arxiv_id):
+        raise ValueError("Invalid arXiv paper id")
     url = f"https://arxiv.org/html/{arxiv_id}"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 PulsarSpatial/1.0"})
-    html = urllib.request.urlopen(req, timeout=40).read().decode("utf-8", "replace")
-    m = re.search(r"<title>(.*?)</title>", html, re.S)
-    title = re.sub(r"\s+", " ", m.group(1)).strip() if m else arxiv_id
-    body = re.sub(r"<script.*?</script>", " ", html, flags=re.S)
-    body = re.sub(r"<style.*?</style>", " ", body, flags=re.S)
-    body = re.sub(r"<[^>]+>", " ", body)
+    try:
+        html = urllib.request.urlopen(req, timeout=40).read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as error:
+        if error.code not in (404, 410):
+            raise
+        title, body = _pdf_fulltext(arxiv_id)
+    else:
+        m = re.search(r"<title>(.*?)</title>", html, re.S)
+        title = re.sub(r"\s+", " ", m.group(1)).strip() if m else arxiv_id
+        body = re.sub(r"<script.*?</script>", " ", html, flags=re.S)
+        body = re.sub(r"<style.*?</style>", " ", body, flags=re.S)
+        body = re.sub(r"<[^>]+>", " ", body)
     body = re.sub(r"\s+", " ", body).strip()
     # cut at bibliography if present
     for marker in ("References References", " References ", " Bibliography "):

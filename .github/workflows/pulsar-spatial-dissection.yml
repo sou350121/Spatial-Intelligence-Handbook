@@ -42,7 +42,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: qwen writes dissections (guarded + fact-checked)
+      - name: DeepSeek writes dissections (guarded + fact-checked)
         env:
           # DeepSeek is primary; DASHSCOPE stays as the qwen fallback.
           # Either alone is enough to run — scripts/pulsar/_llm.py logs
@@ -54,8 +54,13 @@ jobs:
           # An exception/LLM failure returns nonzero; retain that exit through tee.
           # A paper's HTTP 404 is not a provider authentication failure.
           set -o pipefail
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
           python3 scripts/pulsar/test_gates.py
           python3 scripts/pulsar/test_recovery.py
+          python3 scripts/pulsar/test_pdf_fulltext.py
           python3 scripts/pulsar/run_dissection.py --count "${DISSECTIONS_PER_DAY}" 2>&1 | tee /tmp/dissect.log
 
       - name: Sync counts, audit-gate, commit to main
