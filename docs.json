@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Spatial Intelligence Handbook",
-  "description": "Spatial AI for manipulation / aerial / driving / marine — 183 dissection / 193 篇深度解析 / 5-axis ontology v3.2 / GitHub-validated atlas",
+  "description": "Spatial AI for manipulation / aerial / driving / marine — 185 dissection / 195 篇深度解析 / 5-axis ontology v3.2 / GitHub-validated atlas",
   "colors": {
     "primary": "#0EA5E9",
     "light": "#38BDF8",
@@ -85,6 +85,7 @@
             "group": "Depth Foundation",
             "pages": [
               "foundations/depth-foundation/overview.md",
+              "foundations/depth-foundation/adept_adaptive_monocular_depth_estimation_via_mode_dissection.md",
               "foundations/depth-foundation/classical_stereo_primer.md",
               "foundations/depth-foundation/correlationflow_a_training_free_geometric_approach_dissection.md",
               "foundations/depth-foundation/degunet_depth_guided_ultra_compact_backbones_for_e_dissection.md",
@@ -303,6 +304,7 @@
             "group": "World Model",
             "pages": [
               "foundations/world-model/overview.md",
+              "foundations/world-model/activebench_benchmarking_indoor_active_reconstruct_dissection.md",
               "foundations/world-model/aether_dissection.md",
               "foundations/world-model/genie_dissection.md",
               "foundations/world-model/getting_out_and_getting_back_world_and_behavior_gr_dissection.md",
