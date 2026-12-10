@@ -20,6 +20,7 @@ These mirror VLA-Handbook's `reports/` layout. 管線程式 [`scripts/pulsar/`](
 
 | 类型 | 日期 | 报告 |
 |---|---|---|
+| 日报 | 2026-12-10 | [阅读](./spatial-daily/2026-12-10.md) |
 | 日报 | 2026-12-09 | [阅读](./spatial-daily/2026-12-09.md) |
 | 日报 | 2026-12-08 | [阅读](./spatial-daily/2026-12-08.md) |
 | 日报 | 2026-12-07 | [阅读](./spatial-daily/2026-12-07.md) |
@@ -33,7 +34,6 @@ These mirror VLA-Handbook's `reports/` layout. 管線程式 [`scripts/pulsar/`](
 | 日报 | 2026-11-23 | [阅读](./spatial-daily/2026-11-23.md) |
 | 日报 | 2026-11-20 | [阅读](./spatial-daily/2026-11-20.md) |
 | 日报 | 2026-11-19 | [阅读](./spatial-daily/2026-11-19.md) |
-| 日报 | 2026-11-18 | [阅读](./spatial-daily/2026-11-18.md) |
 | 周报 | 2026-W49 | [阅读](./weekly/2026-W49.md) |
 | 周报 | 2026-W48 | [阅读](./weekly/2026-W48.md) |
 | 周报 | 2026-W47 | [阅读](./weekly/2026-W47.md) |
@@ -54,13 +54,13 @@ These mirror VLA-Handbook's `reports/` layout. 管線程式 [`scripts/pulsar/`](
 | 周报 | 2026-W30 | [阅读](./weekly/2026-W30.md) |
 | 周报 | 2026-W29 | [阅读](./weekly/2026-W29.md) |
 | 周报 | 2026-W28 | [阅读](./weekly/2026-W28.md) |
+| 产业信号 | 2026-12-10 | [阅读](./curated-signal/2026-12-10.md) |
 | 产业信号 | 2026-12-09 | [阅读](./curated-signal/2026-12-09.md) |
 | 产业信号 | 2026-12-08 | [阅读](./curated-signal/2026-12-08.md) |
 | 产业信号 | 2026-12-07 | [阅读](./curated-signal/2026-12-07.md) |
 | 产业信号 | 2026-12-04 | [阅读](./curated-signal/2026-12-04.md) |
 | 产业信号 | 2026-12-03 | [阅读](./curated-signal/2026-12-03.md) |
 | 产业信号 | 2026-12-02 | [阅读](./curated-signal/2026-12-02.md) |
-| 产业信号 | 2026-12-01 | [阅读](./curated-signal/2026-12-01.md) |
 
 完整归档：[GitHub reports](https://github.com/sou350121/Spatial-Intelligence-Handbook/tree/main/reports)。
 
