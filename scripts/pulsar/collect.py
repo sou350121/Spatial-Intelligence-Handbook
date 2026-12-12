@@ -10,6 +10,7 @@ Pure stdlib (urllib + xml.etree). No external deps.
 from __future__ import annotations
 import datetime
 import json
+import os
 import re
 import sys
 import urllib.request
@@ -21,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from _arxiv_announcement import fetch_announcement_xml
 from _config import (
     ARXIV_FEEDS, KEYWORDS_A, KEYWORDS_B_BOOST, KEYWORDS_C_REJECT,
-    DEDUP_FILE, DEDUP_WINDOW_DAYS, SKIP_WEEKENDS, today_str, is_dry_run,
+    DEDUP_FILE, DEDUP_WINDOW_DAYS, SKIP_WEEKENDS, today_str,
 )
 
 
@@ -136,10 +137,16 @@ def collect_today() -> list[dict]:
     seen = load_seen()
     all_papers = []
     cat_counts = {}
+    replay = bool(os.environ.get("SPATIAL_BATCH_SHA256"))
 
     for category, url in ARXIV_FEEDS.items():
-        xml = fetch_rss(url)
+        # A replay uses one exact official edition across all categories.
+        # A fresh live feed can belong to a different day.
+        xml = (fetch_announcement_xml(category, datetime.date.fromisoformat(today))
+               if replay else fetch_rss(url))
         papers = parse_arxiv_rss(xml)
+        if replay and not papers:
+            raise ValueError(f"arXiv edition is empty for {category}")
         for p in papers:
             p["category"] = category
         all_papers.extend(papers)
@@ -190,21 +197,7 @@ def collect_today() -> list[dict]:
     for p in final:
         p["boost"] = has_boost(p)
 
-    # Record IDs as seen
-    for p in final:
-        seen[p["id"]] = today
-    # _config's docstring promises "SPATIAL_DRY_RUN=1 -- collect + rate only,
-    # skip writes", but this call never checked it. A dry run therefore wrote
-    # 232 ids into the dedup cache on 2026-09-16 -- papers the next REAL run
-    # would then silently skip. That became materially worse the same day, when
-    # state/ was un-gitignored so the cache ships with the repo: a dry run
-    # followed by any commit would publish a poisoned cache.
-    if is_dry_run():
-        print("  [dry-run] not writing seen-cache (%d ids would have been added)"
-              % len(seen), file=sys.stderr)
-    else:
-        save_seen(seen)
-
+    # The orchestrator records only completed ratings after posting succeeds.
     print(f"  Total to rate: {len(final)}", file=sys.stderr)
     return final
 

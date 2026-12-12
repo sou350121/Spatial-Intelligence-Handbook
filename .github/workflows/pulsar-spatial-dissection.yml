@@ -50,9 +50,8 @@ jobs:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
         run: |
-          # run_dissection returns zero for unavailable full text or rejected drafts.
-          # An exception/LLM failure returns nonzero; retain that exit through tee.
-          # A paper's HTTP 404 is not a provider authentication failure.
+          # Preserve source, quality and provider failures through tee.
+          # Empty pools are valid skips. Only verified pushes resolve the alert.
           set -o pipefail
           if ! command -v pdftotext >/dev/null; then
             sudo apt-get update -qq
@@ -61,9 +60,12 @@ jobs:
           python3 scripts/pulsar/test_gates.py
           python3 scripts/pulsar/test_recovery.py
           python3 scripts/pulsar/test_pdf_fulltext.py
+          python3 scripts/pulsar/test_fetch_boundary.py
+          python3 scripts/pulsar/test_delivery.py
           python3 scripts/pulsar/run_dissection.py --count "${DISSECTIONS_PER_DAY}" 2>&1 | tee /tmp/dissect.log
 
       - name: Sync counts, audit-gate, commit to main
+        id: publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -94,6 +96,10 @@ jobs:
           git commit -q -m "feat(handbook): +${N} dissection(s) (qwen daily, guard+factcheck+audit-green)"
           git pull --rebase origin main || { echo "rebase conflict"; exit 1; }
           git push origin main || { git pull --rebase origin main && git push origin main; }
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor HEAD FETCH_HEAD
+          git diff --exit-code HEAD FETCH_HEAD -- '*_dissection.md'
+          echo "published=true" >> "$GITHUB_OUTPUT"
           echo "Pushed ${N} dissection(s) to main."
 
       - name: Alert on failure (sentinel)
@@ -107,7 +113,7 @@ jobs:
           if [ -n "$NUM" ]; then gh issue comment "$NUM" --body "$BODY"; else gh issue create --title "$TITLE" --body "$BODY"; fi
 
       - name: Clear the alert if we recovered (sentinel)
-        if: success()
+        if: success() && steps.publish.outputs.published == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

@@ -11,7 +11,7 @@ import socket
 import sys
 import tempfile
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, patch
 import urllib.error
 import urllib.request
 
@@ -24,7 +24,9 @@ import _llm
 CAND = dict(id='2610.12345', title='Offline Example', axes={}, rating='R')
 ZONE = 'foundations/feed-forward-3d'
 DRAFT = '# Offline draft\n\nSource-grounded text.\n'
-HTML = b'<title>Fetched title</title><p>Source body for offline verification.</p>'
+HTML = (b'<title>Fetched title</title><a href="/abs/2610.12345v1">abs</a>'
+        b'<article class="ltx_document"><h1>Fetched title</h1><p>' +
+        b'Source body for offline verification. ' * 140 + b'</p></article>')
 
 
 def http_error():
@@ -68,8 +70,13 @@ class FetchBoundary(unittest.TestCase):
         self.stderr = io.StringIO()
         self.stack.enter_context(redirect_stderr(self.stderr))
 
-    def response(self, body=HTML):
-        response = Mock()
+    def response(self, body=HTML, aid=CAND['id']):
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.status = 200
+        response.geturl.return_value = 'https://arxiv.org/html/' + aid
+        if body is HTML:
+            body = HTML.replace(CAND['id'].encode(), aid.encode())
         response.read.return_value = body
         return response
 
@@ -103,7 +110,11 @@ class FetchBoundary(unittest.TestCase):
             for error in unavailable_errors():
                 with self.subTest(layer=layer, error=type(error).__name__):
                     response = self.response()
-                    self.opener.side_effect = error if layer == 'open' else None
+                    # A missing HTML rendition also tries the official PDF.
+                    if isinstance(error, urllib.error.HTTPError):
+                        self.opener.side_effect = [error if layer == 'open' else response, http_error()]
+                    else:
+                        self.opener.side_effect = error if layer == 'open' else None
                     self.opener.return_value = response
                     if layer == 'read':
                         response.read.side_effect = error
@@ -111,8 +122,8 @@ class FetchBoundary(unittest.TestCase):
                     self.assert_no_generation()
                     self.assertIn('full text fetch failed', self.stderr.getvalue())
                     if layer == 'read':
-                        response.read.assert_called_once_with()
-        self.assertEqual(self.opener.call_count, 8)
+                        response.read.assert_called_once_with(wd.MAX_HTML_BYTES + 1)
+        self.assertEqual(self.opener.call_count, 10)
 
     def test_unexpected_fetch_errors_escape_even_when_message_says_404(self):
         for error in unexpected_errors():
@@ -133,14 +144,14 @@ class FetchBoundary(unittest.TestCase):
 
     def test_real_fetch_decode_failure_escapes(self):
         error = ValueError('decoder implementation bug')
-        data = Mock()
+        data = MagicMock()
         data.decode.side_effect = error
         self.opener.side_effect = None
         self.opener.return_value = self.response(data)
         self.assert_escapes(error)
 
     def test_real_fetch_invalid_parser_input_escapes(self):
-        data = Mock()
+        data = MagicMock()
         data.decode.return_value = None
         self.opener.side_effect = None
         self.opener.return_value = self.response(data)
@@ -187,7 +198,10 @@ class FetchBoundary(unittest.TestCase):
         self.qualify()
         for error in unavailable_errors():
             with self.subTest(error=type(error).__name__), ExitStack() as stack:
-                self.opener.side_effect = [error, self.response()]
+                responses = [error]
+                if isinstance(error, urllib.error.HTTPError):
+                    responses.append(http_error())
+                self.opener.side_effect = responses + [self.response(aid='2610.54321')]
                 for call in (self.model, self.classifier, self.factcheck):
                     call.reset_mock()
                 second = {**CAND, 'id': '2610.54321'}

@@ -161,8 +161,8 @@ def main() -> int:
         return 0
     blocks, used = collect_week(today)
     if not blocks:
-        print(f"  No daily reports in the last {WEEKLY_LOOKBACK_DAYS}d — skipping weekly.", file=sys.stderr)
-        return 0
+        print(f"  No eligible daily evidence in the last {WEEKLY_LOOKBACK_DAYS}d.", file=sys.stderr)
+        return 1
 
     start = today - datetime.timedelta(days=WEEKLY_LOOKBACK_DAYS)
     corpus = "\n\n".join(blocks)

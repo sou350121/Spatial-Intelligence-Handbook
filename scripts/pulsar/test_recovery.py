@@ -108,14 +108,18 @@ class Workflow(unittest.TestCase):
     def run_pipeline(self, code, message):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d); fake = p / 'python3'
-            fake.write_text('#!/bin/sh\ncase "$1" in *test_gates.py|*test_recovery.py) exit 0;; esac\nprintf "%s\\n" "' + message + '"\nexit ' + str(code) + '\n')
+            fake.write_text('#!/bin/sh\ncase "$1" in *test_*.py) exit 0;; esac\nprintf "%s\\n" "' + message + '"\nexit ' + str(code) + '\n', newline='\n')
             fake.chmod(0o755)
+            parser = p / 'pdftotext'
+            parser.write_text('#!/bin/sh\nexit 0\n', newline='\n')
+            parser.chmod(0o755)
             source = (rd.REPO / '.github/workflows/pulsar-spatial-dissection.yml').read_text()
             block = source.split('        run: |\n', 1)[1].split('\n      - name:', 1)[0]
             block = '\n'.join(line[10:] if line.startswith('          ') else line for line in block.splitlines())
-            block = block.replace('/tmp/dissect.log', str(p / 'log'))
+            block = 'export PATH="$PWD:/usr/bin:/bin"\n' + block.replace('/tmp/dissect.log', './log')
             import os
-            return subprocess.run(['/bin/bash', '-e', '-c', block], env={**os.environ, 'PATH': d + ':/usr/bin:/bin', 'DISSECTIONS_PER_DAY': '3'}, capture_output=True, text=True).returncode
+            bash = Path(os.environ.get('ProgramFiles', 'C:/Program Files')) / 'Git/bin/bash.exe' if os.name == 'nt' else Path('/bin/bash')
+            return subprocess.run([str(bash), '-e', '-c', block], cwd=d, env={**os.environ, 'DISSECTIONS_PER_DAY': '3'}, capture_output=True, text=True).returncode
 
     def test_paper_http404_cannot_discard_a_successful_batch(self):
         self.assertEqual(self.run_pipeline(0, 'skip: full text fetch failed (HTTP Error 404: Not Found); placed=1'), 0)

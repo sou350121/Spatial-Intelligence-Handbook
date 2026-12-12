@@ -114,7 +114,7 @@ def classify_zone(title: str, axes: dict, api_key: str) -> str:
     raise ValueError('Classifier did not select a permitted indexed destination')
 
 
-def write_one(cand: dict, api_key: str, dry: bool) -> str | None:
+def write_one(cand: dict, api_key: str, dry: bool, *, skipped: dict | None = None) -> str | None:
     """Generate one guarded + fact-checked dissection; place it. Return rel path or None."""
     aid, axes, title0 = cand["id"], cand["axes"], cand["title"]
     print(f"  candidate: {cand['rating']} {title0[:58]} ({aid})", file=sys.stderr)
@@ -132,8 +132,11 @@ def write_one(cand: dict, api_key: str, dry: bool) -> str | None:
     # urllib documents URLError (including HTTPError) for unavailable sources;
     # opening/reading can also raise TimeoutError directly. Other errors are
     # extraction/programming failures and must propagate, not skip a candidate.
-    except (urllib.error.URLError, TimeoutError) as e:
-        print(f"  skip {aid}: full text fetch failed ({e})", file=sys.stderr)
+    except (urllib.error.URLError, TimeoutError, wd.UnverifiedSource) as e:
+        if skipped is not None:
+            skipped[aid] = "unavailable"
+        reason = f"http_{e.code}" if isinstance(e, urllib.error.HTTPError) else type(e).__name__
+        print(f"  skip {aid}: full text fetch failed ({reason})", file=sys.stderr)
         return None
     title, verify_text = fulltext
     text = verify_text[:wd.FULLTEXT_CAP]
@@ -179,10 +182,14 @@ def write_one(cand: dict, api_key: str, dry: bool) -> str | None:
             with (REPO / rel).open('x', encoding='utf-8') as output:
                 output.write(full)
         except FileExistsError:
+            if skipped is not None:
+                skipped[aid] = "existing"
             print(f'  skip {aid}: destination exists; preserving {rel}', file=sys.stderr)
             return None
         print(f"  placed {rel}", file=sys.stderr)
         return rel
+    if skipped is not None:
+        skipped[aid] = "rejected"
     print(f"  skip {aid}: failed guard/factcheck after retries", file=sys.stderr)
     return None
 
@@ -195,6 +202,8 @@ def main() -> int:
     api_key = get_env("DASHSCOPE_API_KEY", required=False)  # fallback only; see _llm.py
 
     placed = []
+    skipped = {}
+    dry_ok = False
     done_ids = covered_ids()
     for _ in range(args.count):
         cand = wd.pick_candidate(ATLAS, done_ids, covered_repr(done_ids))
@@ -202,15 +211,28 @@ def main() -> int:
             print("NO_CANDIDATE (pool exhausted)", file=sys.stderr)
             break
         done_ids.add(cand["id"])          # don't re-pick within this run
-        rel = write_one(cand, api_key, args.dry)
+        rel = write_one(cand, api_key, args.dry, skipped=skipped)
         if rel and not args.dry:
             placed.append(rel)
         if args.dry:
+            dry_ok = bool(rel)
             break
     for p in placed:
         print(f"path={p}")
-    print(f"placed={len(placed)}", file=sys.stderr)
-    return 0
+    unavailable = list(skipped.values()).count("unavailable")
+    rejected = list(skipped.values()).count("rejected")
+    if placed or dry_ok:
+        status = "ready_to_publish" if placed else "dry_run"
+    elif unavailable:
+        status = "source_blocked"
+    elif rejected:
+        status = "quality_rejected"
+    else:
+        status = "destination_exists" if skipped else "no_candidate"
+    print(f"status={status} placed={len(placed)} unavailable={unavailable} rejected={rejected} "
+          f"skipped={json.dumps(skipped, sort_keys=True)}", file=sys.stderr)
+    # A mixed batch can still send independently verified papers to the audit.
+    return int(not (placed or dry_ok) and bool(skipped))
 
 
 if __name__ == "__main__":

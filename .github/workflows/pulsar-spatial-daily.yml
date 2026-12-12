@@ -14,7 +14,16 @@ on:
   schedule:
     # Mon-Fri only (arxiv 沒週末發新)
     - cron: '30 0 * * 1-5'
-  workflow_dispatch:  # manual trigger
+  workflow_dispatch:
+    inputs:
+      report_date:
+        description: 'Optional recovery date (YYYY-MM-DD). Requires the original ordered ID digest.'
+        type: string
+        required: false
+      batch_sha256:
+        description: 'SHA-256 of the selected arXiv IDs joined by LF, without a trailing LF.'
+        type: string
+        required: false
 
 permissions:
   contents: write  # need to push back to main
@@ -28,27 +37,32 @@ jobs:
   daily:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      REQUESTED_DATE: ${{ inputs.report_date }}
+      SPATIAL_BATCH_SHA256: ${{ inputs.batch_sha256 }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0  # need full history to pull/rebase
 
-      - name: Check whether today is already published
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Resolve daily report date
+        run: python3 scripts/pulsar/report_slot.py daily
+
+      - name: Check whether this date is already published
         id: published
         run: |
-          DATE=$(date -u +%F)
-          REPORT="reports/spatial-daily/${DATE}.md"
+          DATE="$SPATIAL_DATE"
           if [ -s "$REPORT" ] &&
              [ "$(git log -1 --format=%s -- "$REPORT")" = "auto(pulsar): spatial daily ${DATE}" ] &&
              grep -q '^> Pulsar pipeline auto-generated\.' "$REPORT" &&
              grep -q 'https://arxiv.org/abs/' "$REPORT"; then
             echo "current=true" >> "$GITHUB_OUTPUT"
           fi
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
 
       - name: Run Pulsar pipeline
         if: steps.published.outputs.current != 'true'
@@ -72,8 +86,10 @@ jobs:
           # Non-fatal on purpose, matching cron_runner.sh -- a curated-feed outage
           # must not cost us the day's arxiv report. Its seen-cache works here now
           # because state/ was un-gitignored on 2026-09-16.
-          python3 scripts/pulsar/collect_curated.py \
-            || echo "WARN: curated signal failed (non-fatal), continuing." >&2
+          if [ -z "$REQUESTED_DATE" ]; then
+            python3 scripts/pulsar/collect_curated.py \
+              || echo "WARN: curated signal failed (non-fatal), continuing." >&2
+          fi
 
       # Commit the dated archive FIRST, before any audit. The daily report is
       # append-only archive content (reports/spatial-daily/) and must never be
@@ -81,6 +97,7 @@ jobs:
       # full-handbook audit runs afterwards as an informational signal only; the
       # separate audit.yml workflow remains the real gate for content PRs/pushes.
       - name: Commit + push (if changed)
+        id: publish
         if: steps.published.outputs.current != 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -145,7 +162,7 @@ jobs:
 
 
           # Commit with date in message (use here-doc to keep YAML indentation safe)
-          DATE=$(date +%F)
+          DATE="$SPATIAL_DATE"
           MSG=$(cat <<EOF
           auto(pulsar): spatial daily ${DATE}
 
@@ -168,6 +185,12 @@ jobs:
             git pull --rebase origin main
             git push origin main
           }
+          if [ -s "$REPORT" ]; then
+            git fetch --no-tags origin main
+            git merge-base --is-ancestor HEAD FETCH_HEAD
+            git diff --exit-code HEAD FETCH_HEAD -- "$REPORT"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
 
       # Informational only — never blocks (or reverts) the archive commit above.
       - name: Handbook audit (informational)
@@ -194,7 +217,7 @@ jobs:
           fi
 
       - name: Clear the alert if we recovered (sentinel)
-        if: success()
+        if: success() && (steps.publish.outputs.published == 'true' || steps.published.outputs.current == 'true')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

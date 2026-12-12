@@ -14,7 +14,10 @@ Pure stdlib + urllib for HTTP (no openai SDK to keep deps light).
 """
 from __future__ import annotations
 import argparse
+import hashlib
 import json
+import os
+import re
 import sys
 from pathlib import Path
 
@@ -74,18 +77,13 @@ def rate_one(paper: dict, api_key: str) -> dict:
         {"role": "user", "content": user_msg},
     ]
     raw = call_qwen(messages, api_key)
-    try:
-        # _llm.chat(require_json=...) already salvaged and re-serialised this,
-        # so a decode error here means both providers were exhausted upstream
-        # (which raises) — kept as belt-and-braces only.
-        result = json.loads(raw)
-    except json.JSONDecodeError:
-        print(f"  WARN: invalid JSON for {paper['id']}", file=sys.stderr)
-        result = {"rating": "📖", "reason": "(parse error)", "axes": {}}
-
-    rating = result.get("rating", "📖")
-    paper["rating"] = rating if rating in VALID_RATINGS else "📖"
-    paper["reason"] = result.get("reason", "")
+    result = json.loads(raw)
+    if (not isinstance(result, dict) or not isinstance(result.get("rating"), str)
+            or result["rating"] not in VALID_RATINGS
+            or not isinstance(result.get("reason"), str) or not result["reason"].strip()):
+        raise ValueError("invalid rating or missing reason")
+    paper["rating"] = result["rating"]
+    paper["reason"] = result["reason"].strip()
     paper["axes"] = clean_axes(result.get("axes", {}))
     paper["tags"] = derive_tags(paper["axes"])  # display labels, back-compat
     # Which model actually answered — the report banner used to hardcode
@@ -107,6 +105,10 @@ def main() -> int:
     else:
         papers = json.loads(sys.stdin.read())
 
+    expected = os.environ.get("SPATIAL_BATCH_SHA256", "")
+    if not papers and expected:
+        print("FAIL: missing recovery batch", file=sys.stderr)
+        return 1
     if not papers:
         print("  (no papers to rate)", file=sys.stderr)
         out = []
@@ -115,6 +117,11 @@ def main() -> int:
         cat_priority = {"cs.RO": 0, "cs.CV": 1, "cs.AI": 2, "cs.LG": 3}
         papers.sort(key=lambda p: (not p.get("boost"), cat_priority.get(p.get("category"), 9)))
         papers = papers[:args.max]
+        digest = hashlib.sha256("\n".join(p["id"] for p in papers).encode()).hexdigest()
+        print(f"  selected={len(papers)} ordered_ids_sha256={digest}", file=sys.stderr)
+        if expected and (not re.fullmatch(r"[0-9a-f]{64}", expected) or digest != expected):
+            print("FAIL: ordered paper IDs differ from the requested batch", file=sys.stderr)
+            return 1
 
         # Optional: _llm falls back to qwen only if this is set. An absent or
         # dead DashScope key is no longer fatal on its own (DeepSeek is primary),
@@ -129,29 +136,24 @@ def main() -> int:
             print(f"  Rating {i+1}/{len(papers)}: {p['id']} ({p.get('category')})", file=sys.stderr)
             try:
                 rated.append(rate_one(p, api_key))
-            except Exception as e:
-                # Per-paper resilience is deliberate: one bad abstract or one
-                # timeout must not lose the other 79. What was NOT deliberate is
-                # what happens when EVERY call fails — 2026-08-31..09-07 each
-                # shipped a committed report of 80 papers, ⚡0 🔧0 📖80, every
-                # line "(rating error: … HTTP Error 401)". The all-failed guard
-                # below turns that into a red run instead.
+            except (_llm.LLMError, ValueError) as e:
                 failed += 1
-                print(f"  ERROR rating {p['id']}: {e}", file=sys.stderr)
-                p["rating"] = "📖"
-                p["reason"] = f"(rating error: {e})"
-                p["axes"] = clean_axes({})
-                p["tags"] = []
-                rated.append(p)
+                code = str(e) if isinstance(e, _llm.LLMError) else "invalid_rating"
+                print(f"  ERROR rating {p['id']}: {code}", file=sys.stderr)
+                # Only a confirmed billing response stops the remaining calls.
+                if code == "deepseek: http_402":
+                    print(f"  billing_blocked rated={len(rated)} pending={len(papers)-len(rated)}",
+                          file=sys.stderr)
+                    return 1
 
-        if failed and failed == len(papers):
-            print(f"  FATAL: all {failed} rating call(s) failed — refusing to emit a "
-                  f"placeholder report. Check DEEPSEEK_API_KEY / DASHSCOPE_API_KEY.",
+        if failed and (failed == len(papers) or expected):
+            print(f"  FATAL: {failed}/{len(papers)} rating call(s) failed. "
+                  "Refusing an empty or incomplete recovery report.",
                   file=sys.stderr)
             return 1
         if failed:
             print(f"  WARN: {failed}/{len(papers)} paper(s) could not be rated "
-                  f"(kept as 📖 with the error inline)", file=sys.stderr)
+                  f"(omitted and left unseen)", file=sys.stderr)
 
         if not args.keep_rejects:
             out = [p for p in rated if p.get("rating") != "❌"]
