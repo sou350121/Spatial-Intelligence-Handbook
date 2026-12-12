@@ -629,12 +629,22 @@
         "icon": "bridge",
         "groups": [
           {
-            "group": "Overview",
+            "group": "空间表征与动作策略",
             "pages": [
-              "bridge-to-vla/overview.md",
               "bridge-to-vla/3d_aware_vla.md",
-              "bridge-to-vla/feature-cloud-to-action.md",
+              "bridge-to-vla/feature-cloud-to-action.md"
+            ]
+          },
+          {
+            "group": "长时任务的空间记忆",
+            "pages": [
               "bridge-to-vla/neural_map_as_memory.md"
+            ]
+          },
+          {
+            "group": "接口总览与其他资料",
+            "pages": [
+              "bridge-to-vla/overview.md"
             ]
           }
         ]
@@ -707,6 +717,10 @@
       {
         "label": "VLA-Handbook",
         "href": "https://github.com/sou350121/VLA-Handbook"
+      },
+      {
+        "label": "换相机后抓空？",
+        "href": "https://github.com/sou350121/VLA-Handbook/blob/main/cheat-sheet/failure-modes.md#real-world-diagnosis"
       },
       {
         "label": "Physics-Gen",

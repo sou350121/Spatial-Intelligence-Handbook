@@ -56,8 +56,24 @@ def page_id(path: Path) -> str:
     # Mintlify keeps the .md suffix in the served URL, but serves .mdx files
     # extensionless (e.g. changelog/overview.mdx → page id "changelog/overview").
     if rel.suffix == ".mdx":
-        return str(rel.with_suffix(""))
-    return str(rel)
+        return rel.with_suffix("").as_posix()
+    return rel.as_posix()
+
+
+def bridge_groups(files: list[Path]) -> list[dict]:
+    """Link the actual tracked filenames. Keep new pages visible as the bridge grows."""
+    remaining = {p.name: page_id(p) for p in files}
+    groups = []
+    for heading, names in [
+        ("空间表征与动作策略", ("3d_aware_vla.md", "feature-cloud-to-action.md")),
+        ("长时任务的空间记忆", ("neural_map_as_memory.md",)),
+    ]:
+        pages = [remaining.pop(name) for name in names if name in remaining]
+        if pages:
+            groups.append({"group": heading, "pages": pages})
+    if remaining:
+        groups.append({"group": "接口总览与其他资料", "pages": list(remaining.values())})
+    return groups
 
 
 def humanize(name: str) -> str:
@@ -152,7 +168,9 @@ def main() -> int:
         # Direct files under the tab dir → put into a top group named after the dir.
         direct_files = collect_md(d)
         groups = []
-        if direct_files:
+        if dir_name == "bridge-to-vla":
+            groups = bridge_groups(direct_files)
+        elif direct_files:
             groups.append({"group": "Overview", "pages": [page_id(f) for f in direct_files]})
         # Reports: dated archives under reports/<sub>/ (e.g. reports/spatial-daily/*.md)
         # are archive content, NOT individual sidebar pages — surfaced via the landing
@@ -182,6 +200,7 @@ def main() -> int:
             "links": [
                 {"label": "GitHub", "href": "https://github.com/sou350121/Spatial-Intelligence-Handbook"},
                 {"label": "VLA-Handbook", "href": "https://github.com/sou350121/VLA-Handbook"},
+                {"label": "换相机后抓空？", "href": "https://github.com/sou350121/VLA-Handbook/blob/main/cheat-sheet/failure-modes.md#real-world-diagnosis"},
                 {"label": "Physics-Gen", "href": "https://github.com/sou350121/Physics-Controllable-Generation-Handbook"},
             ]
         },
