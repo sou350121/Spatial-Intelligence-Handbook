@@ -4,7 +4,7 @@
 > The point is not the list — it is the **drift**: watch where mass accumulates on the
 > paradigm axis (geometric → … → world-model-as-policy) as the field moves.
 
-**Coverage:** 5582 papers · 2026-07-08 → 2026-12-11 · ⚡ 422 · 🔧 3721 · 📖 1439
+**Coverage:** 5647 papers · 2026-07-08 → 2026-12-14 · ⚡ 426 · 🔧 3773 · 📖 1448
 
 > Seed corpus — grows every weekday as the daily pipeline runs. Machine-readable source: [`atlas.jsonl`](./atlas.jsonl).
 
@@ -16,13 +16,13 @@ _The money axis. Ordered classical → frontier; read the mass migrating rightwa
 
 ```
 axis value                 count
-geometric                  ██████·················· 362
-learned                    ██████████████████······ 1203
-hybrid                     ████████████············ 793
-generative                 ██████·················· 377
+geometric                  ██████·················· 367
+learned                    ██████████████████······ 1216
+hybrid                     ████████████············ 806
+generative                 ██████·················· 379
 3R-SLAM-hybrid             ························ 16
-VLA                        ████████████████████████ 1570
-world-model-as-policy      █████████··············· 580
+VLA                        ████████████████████████ 1595
+world-model-as-policy      █████████··············· 587
 ```
 
 ### Paradigm drift by week
@@ -32,44 +32,44 @@ the lower rows getting heavier week over week. (`·` = 0; **total** = weekly sam
 
 > Historical recovery: 317 late-imported records count toward total coverage and axis distributions, but are excluded from weekly drift and recent frontier picks. `date` is the handbook ingestion date; original submission dates are in `published_at`.
 
-| paradigm \ week | W43 | W44 | W45 | W46 | W47 | W48 | W49 | W50 |
+| paradigm \ week | W44 | W45 | W46 | W47 | W48 | W49 | W50 | W51 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| geometric | 18 | 24 | 23 | 14 | 19 | 18 | 12 | 20 |
-| learned | 84 | 76 | 67 | 43 | 54 | 51 | 58 | 74 |
-| hybrid | 60 | 30 | 39 | 32 | 21 | 40 | 36 | 61 |
-| generative | 24 | 8 | 14 | 20 | 24 | 20 | 27 | 23 |
-| 3R-SLAM-hybrid | · | · | · | · | · | 1 | 1 | · |
-| VLA | 111 | 82 | 75 | 54 | 84 | 76 | 90 | 114 |
-| world-model-as-policy | 34 | 23 | 29 | 13 | 34 | 41 | 29 | 37 |
-| **total** | **331** | **243** | **247** | **176** | **236** | **247** | **253** | **329** |
+| geometric | 24 | 23 | 14 | 19 | 18 | 12 | 20 | 5 |
+| learned | 76 | 67 | 43 | 54 | 51 | 58 | 74 | 13 |
+| hybrid | 30 | 39 | 32 | 21 | 40 | 36 | 61 | 13 |
+| generative | 8 | 14 | 20 | 24 | 20 | 27 | 23 | 2 |
+| 3R-SLAM-hybrid | · | · | · | · | 1 | 1 | · | · |
+| VLA | 82 | 75 | 54 | 84 | 76 | 90 | 114 | 27 |
+| world-model-as-policy | 23 | 29 | 13 | 34 | 41 | 29 | 37 | 8 |
+| **total** | **243** | **247** | **176** | **236** | **247** | **253** | **329** | **68** |
 
 ## Time axis — batch → streaming frontier
 
 ```
 axis value                 count
-filter-streaming           ████████████············ 717
+filter-streaming           ████████████············ 726
 fixed-lag                  █······················· 40
-incremental                ███████████············· 662
-per-scene                  ███████████████········· 918
-feed-forward               ████████████████████████ 1488
-temporal-transformer-rolling ███████████············· 703
+incremental                ███████████············· 674
+per-scene                  ███████████████········· 925
+feed-forward               ████████████████████████ 1515
+temporal-transformer-rolling ███████████············· 709
 ```
 
 ## Problem axis — what is being solved
 
 ```
 axis value                 count
-VLA                        ████████████████████████ 2031
-navigation                 ██████████·············· 858
-spatial-reasoning          █████··················· 458
-reconstruction             ████···················· 346
-pose                       ███····················· 260
-tracking                   ██······················ 182
-mapping                    █······················· 113
+VLA                        ████████████████████████ 2062
+navigation                 ██████████·············· 866
+spatial-reasoning          █████··················· 461
+reconstruction             ████···················· 350
+pose                       ███····················· 267
+tracking                   ██······················ 185
+mapping                    █······················· 116
 VSLAM                      █······················· 93
-depth                      █······················· 72
+depth                      █······················· 73
 VIO                        █······················· 68
-occupancy                  ························ 28
+occupancy                  ························ 29
 VO                         ························ 16
 SfM                        ························ 15
 ```
@@ -78,14 +78,14 @@ SfM                        ························ 15
 
 ```
 axis value                 count
-feature-grid               ████████████████████████ 1308
-scene-graph                ████████················ 409
-pointmap                   ██████·················· 331
-sparse                     █████··················· 280
-3DGS                       █████··················· 252
-mesh                       ███····················· 175
-BEV                        ██······················ 133
-voxel                      ██······················ 115
+feature-grid               ████████████████████████ 1319
+scene-graph                ████████················ 413
+pointmap                   ██████·················· 333
+sparse                     █████··················· 285
+3DGS                       █████··················· 256
+mesh                       ███····················· 178
+BEV                        ██······················ 135
+voxel                      ██······················ 116
 implicit-sdf               █······················· 55
 NeRF                       █······················· 30
 HD-map                     ························ 26
@@ -95,13 +95,13 @@ HD-map                     ························ 26
 
 ```
 axis value                 count
-mono                       ████████████████████████ 1861
-multi-modal                ███████████████████····· 1459
-RGBD                       ██████·················· 488
-LiDAR                      █······················· 109
-IMU                        █······················· 56
+mono                       ████████████████████████ 1876
+multi-modal                ███████████████████····· 1484
+RGBD                       ██████·················· 491
+LiDAR                      █······················· 112
+IMU                        █······················· 58
+stereo                     █······················· 51
 event                      █······················· 50
-stereo                     █······················· 49
 4D-radar                   ························ 27
 sonar                      ························ 12
 ```
@@ -110,6 +110,14 @@ sonar                      ························ 12
 
 ## ⚡ Leading edge (recent frontier-paradigm breakthroughs)
 
+- **[Support-Constrained RL Enables Real-World Policy Improvement without Real-World Experience](https://arxiv.org/abs/2606.27475)** — `generative` · 2026-12-14
+  - _提出 support-constrained RL（SCORE），以 flow steering 把模擬中的 RL 探索限制在生成式基礎策略的 support（modes）內，在不蒸餾、不改動基礎策略、不需真機 RL 訓練的前提下把真機靈巧操作成功率 38.6%→89.3%，開了一條「以生成式策略支援集作為 RL 探索約束」的新軸，同時解掉 sim 動力學被利用與正則化過度約束兩個既有痛點。_
+- **[ODE Policy: Robot Learning via Action Dynamics, Not Actions](https://arxiv.org/abs/2611.01729)** — `VLA` · 2026-12-14
+  - _把策略輸出從「離散動作序列／action chunk」改為以 neural ODE 學動作微分場，令連續性成為 policy 的內建歸納偏置而非從數據硬學，並證明可跨 visuomotor、VLA、world action model、RL 與五種真實形體，同時帶來數倍加速與更平滑軌跡——開的是「policy 輸出參數化」這條新軸。_
+- **[LAXE: Learning a Unified Latent Action Space across Embodiments](https://arxiv.org/abs/2612.17745)** — `VLA` · 2026-12-14
+  - _在跨本體機器人學習上開出「統一 latent action space + 通用 world-action-model decoder」的新軸：單一 latent head 取代 per-embodiment action head，並能從無動作人類影片遷移到機器人，解了既有方法必須為每個本體訓練專屬 decoder/head 的限制。_
+- **[One More Look and It'll Explode: LLM-Controlled Robots Lose Reachable Goals Before They Look Again](https://arxiv.org/abs/2612.18240)** — `VLA` · 2026-12-14
+  - _把「可恢復性 / 可達性」立為昂貴推理下機器人控制的一級稀缺資源：提出 covering law 量化延遲觀測消耗的可達性、並把命令選擇損耗轉成『保留最多可達世界直到下次讀取』的 preservation 控制原理（iKUN），在 GPT/Gemini/Claude 上實測並修正既有做不到的可恢復性失效——這是新軸而非既有範式刷分。_
 - **[Visual State-Attention Stagnation for Detecting and Escaping VLA Failures](https://arxiv.org/abs/2612.16143)** — `VLA` · 2026-12-11
   - _首個免訓練、單次前向的 VLA 失敗偵測與逃逸法：以策略內部『視覺狀態—注意力停滯』(VSAS) 作為全新失敗訊號，並用受停滯分數門控的視覺狀態放大 (AVS) 打破迴圈，取代以往需輔助模型、標註失敗資料或多次前向的範式，開了一條『策略內省式自我監控/復原』的新方法軸。_
 - **[Learn, Then Edit: LLM-Agent Weight-Space Programming for Continual VLA Learning](https://arxiv.org/abs/2612.16706)** — `VLA` · 2026-12-11
@@ -118,14 +126,6 @@ sonar                      ························ 12
   - _新軸在於把驅動世界模型從『外部 layout 條件生成』推向 VLM-subagent 自主構造安全關鍵場景並閉環評測：內迴路耦合事件編排、線上 actor 控制、狀態更新與多視角合成，外迴路用參考回放 solvability 驗證＋經驗記憶引導場景精煉，解了過去交通事件必須外部供給、無法自主演化與閉環評估的缺口。_
 - **[What Can My Robot Do? Revealing Policy Modes through Guided Diffusion for Shared Autonomy](https://arxiv.org/abs/2612.17166)** — `generative` · 2026-12-11
   - _開了一條新軸：把 shared autonomy 的資訊流由人→機反轉為機→人，用對抗式去噪（令後續樣本排斥已找到模式、且不改動策略權重）枚舉擴散策略當下可達的行為模式供操作員選擇，解了既有 steering 易把機器人推出分布（OOD 8–34%→0–2%、互動 8–14→2–6）這個既有方法做不到的事。_
-- **[Dataset as Policy: Generalizing Dexterity through Agentic Composition](https://arxiv.org/abs/2612.14378)** — `VLA` · 2026-12-10
-  - _提出 Dataset as Policy：把 300 小時示範切成 contact snippets 並建成可組合圖，讓 coding agent 以立體視覺與觸覺擬合、規劃並補寫動作，首次實現零策略訓練、零新示範下跨未見物體與任務的靈巧操作泛化（新軸：agentic composition of contact motions）。_
-- **[Large Language Models Can Edit Robot Policies in Weight Space](https://arxiv.org/abs/2612.14417)** — `VLA` · 2026-12-10
-  - _開啟以 LLM 在權重空間即時改寫已部署控制策略（System 2 直接改 System 1 權重）的新能力軸，無需重訓或故障類型資訊即可在 32 個故障中恢復 30 個並產生訓練未學過的行為。_
-- **[Loss Goes Down, the Robot Picks the Wrong Bowl: Embodied Priors Make Coding Agents Lifelong Robot Learners](https://arxiv.org/abs/2612.14682)** — `VLA` · 2026-12-10
-  - _將 agentic embodied continual learning 形式化為序列決策問題，並提出以具身先驗（操作階段結構、反事實探針鏈、配對驗證）作為編碼代理的觀測介面，解決「loss 下降但機器人拿錯物件」的既有盲點，開闢持續 VLA 學習中『用什麼信號判斷遺忘』的新軸。_
-- **[StateWAM: Persistent World State for World Action Models](https://arxiv.org/abs/2612.11841)** — `world-model-as-policy` · 2026-12-09
-  - _首度為 world-action model 引入顯式持久 3D 世界狀態（voxel 融合＋可見性修正過期證據＋proprioception 條件化記憶），開出「跨決策狀態保持」這條新軸，使全視角遮蔽零樣本成功率 +24.3pp、長時程 +42.5pp——此前 WAM 完全做不到。_
 
 ---
 
