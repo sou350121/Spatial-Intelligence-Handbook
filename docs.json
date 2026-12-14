@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Spatial Intelligence Handbook",
-  "description": "Spatial AI for manipulation / aerial / driving / marine — 195 dissection / 203 篇深度解析 / 5-axis ontology v3.2 / GitHub-validated atlas",
+  "description": "Spatial AI for manipulation / aerial / driving / marine — 197 dissection / 205 篇深度解析 / 5-axis ontology v3.2 / GitHub-validated atlas",
   "colors": {
     "primary": "#0EA5E9",
     "light": "#38BDF8",
@@ -279,6 +279,7 @@
               "foundations/spatial-math/predicting_grasping_compliance_in_robotic_hands_th_dissection.md",
               "foundations/spatial-math/quaternions_and_rotations.md",
               "foundations/spatial-math/recoverability_not_invariance_certified_safety_for_dissection.md",
+              "foundations/spatial-math/relative_states_and_relative_systems_theory_compat_dissection.md",
               "foundations/spatial-math/robot_learning_on_discrete_surfaces_theory_and_app_dissection.md",
               "foundations/spatial-math/rotation_intuition_primer.md",
               "foundations/spatial-math/rotation_reps_in_deep_learning_primer.md",
@@ -300,7 +301,8 @@
               "foundations/vlm-spatial-reasoning/rebase_reference_background_subspace_elimination_f_dissection.md",
               "foundations/vlm-spatial-reasoning/spatialbot_dissection.md",
               "foundations/vlm-spatial-reasoning/spatialvlm_dissection.md",
-              "foundations/vlm-spatial-reasoning/supermap_a_spatio_temporal_slam_system_for_visual__dissection.md"
+              "foundations/vlm-spatial-reasoning/supermap_a_spatio_temporal_slam_system_for_visual__dissection.md",
+              "foundations/vlm-spatial-reasoning/traceclip_recovering_local_semantics_from_patch_to_dissection.md"
             ]
           },
           {
