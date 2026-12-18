@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Spatial Intelligence Handbook",
-  "description": "Spatial AI for manipulation / aerial / driving / marine — 205 dissection / 211 篇深度解析 / 5-axis ontology v3.2 / GitHub-validated atlas",
+  "description": "Spatial AI for manipulation / aerial / driving / marine — 207 dissection / 213 篇深度解析 / 5-axis ontology v3.2 / GitHub-validated atlas",
   "colors": {
     "primary": "#0EA5E9",
     "light": "#38BDF8",
@@ -78,6 +78,7 @@
               "foundations/classical-slam/scarf_slam_scale_consistent_reconstruction_with_fe_dissection.md",
               "foundations/classical-slam/slam_toolchain_ecosystem.md",
               "foundations/classical-slam/slamformer_infty_infinite_slam_transformer_for_unb_dissection.md",
+              "foundations/classical-slam/spokeslam_gnss_denied_slam_using_the_raw_polar_spo_dissection.md",
               "foundations/classical-slam/svo_dissection.md"
             ]
           },
@@ -112,6 +113,7 @@
             "group": "Feed Forward 3d",
             "pages": [
               "foundations/feed-forward-3d/overview.md",
+              "foundations/feed-forward-3d/coop3rslam_infrastructure_less_cooperative_slam_wi_dissection.md",
               "foundations/feed-forward-3d/dust3r_dissection.md",
               "foundations/feed-forward-3d/function_space_diffusion_for_motion_planning_dissection.md",
               "foundations/feed-forward-3d/github_failure_atlas.md",
