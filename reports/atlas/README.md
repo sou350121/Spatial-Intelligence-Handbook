@@ -4,7 +4,7 @@
 > The point is not the list — it is the **drift**: watch where mass accumulates on the
 > paradigm axis (geometric → … → world-model-as-policy) as the field moves.
 
-**Coverage:** 5783 papers · 2026-07-08 → 2026-12-17 · ⚡ 437 · 🔧 3876 · 📖 1470
+**Coverage:** 5841 papers · 2026-07-08 → 2026-12-18 · ⚡ 441 · 🔧 3917 · 📖 1483
 
 > Seed corpus — grows every weekday as the daily pipeline runs. Machine-readable source: [`atlas.jsonl`](./atlas.jsonl).
 
@@ -16,13 +16,13 @@ _The money axis. Ordered classical → frontier; read the mass migrating rightwa
 
 ```
 axis value                 count
-geometric                  █████··················· 372
-learned                    ██████████████████······ 1256
-hybrid                     ████████████············ 832
-generative                 ██████·················· 390
-3R-SLAM-hybrid             ························ 16
-VLA                        ████████████████████████ 1637
-world-model-as-policy      █████████··············· 600
+geometric                  █████··················· 376
+learned                    ██████████████████······ 1265
+hybrid                     ████████████············ 840
+generative                 ██████·················· 392
+3R-SLAM-hybrid             ························ 17
+VLA                        ████████████████████████ 1662
+world-model-as-policy      █████████··············· 609
 ```
 
 ### Paradigm drift by week
@@ -34,41 +34,41 @@ the lower rows getting heavier week over week. (`·` = 0; **total** = weekly sam
 
 | paradigm \ week | W44 | W45 | W46 | W47 | W48 | W49 | W50 | W51 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| geometric | 24 | 23 | 14 | 19 | 18 | 12 | 20 | 10 |
-| learned | 76 | 67 | 43 | 54 | 51 | 58 | 74 | 54 |
-| hybrid | 30 | 39 | 32 | 21 | 40 | 36 | 61 | 40 |
-| generative | 8 | 14 | 20 | 24 | 20 | 27 | 23 | 13 |
-| 3R-SLAM-hybrid | · | · | · | · | 1 | 1 | · | · |
-| VLA | 82 | 75 | 54 | 84 | 76 | 90 | 114 | 70 |
-| world-model-as-policy | 23 | 29 | 13 | 34 | 41 | 29 | 37 | 23 |
-| **total** | **243** | **247** | **176** | **236** | **247** | **253** | **329** | **210** |
+| geometric | 24 | 23 | 14 | 19 | 18 | 12 | 20 | 14 |
+| learned | 76 | 67 | 43 | 54 | 51 | 58 | 74 | 63 |
+| hybrid | 30 | 39 | 32 | 21 | 40 | 36 | 61 | 48 |
+| generative | 8 | 14 | 20 | 24 | 20 | 27 | 23 | 15 |
+| 3R-SLAM-hybrid | · | · | · | · | 1 | 1 | · | 1 |
+| VLA | 82 | 75 | 54 | 84 | 76 | 90 | 114 | 95 |
+| world-model-as-policy | 23 | 29 | 13 | 34 | 41 | 29 | 37 | 32 |
+| **total** | **243** | **247** | **176** | **236** | **247** | **253** | **329** | **268** |
 
 ## Time axis — batch → streaming frontier
 
 ```
 axis value                 count
-filter-streaming           ███████████············· 747
-fixed-lag                  █······················· 40
-incremental                ███████████············· 694
-per-scene                  ███████████████········· 951
-feed-forward               ████████████████████████ 1562
-temporal-transformer-rolling ███████████············· 720
+filter-streaming           ████████████············ 759
+fixed-lag                  █······················· 41
+incremental                ███████████············· 708
+per-scene                  ███████████████········· 956
+feed-forward               ████████████████████████ 1572
+temporal-transformer-rolling ███████████············· 724
 ```
 
 ## Problem axis — what is being solved
 
 ```
 axis value                 count
-VLA                        ████████████████████████ 2121
-navigation                 ██████████·············· 883
-spatial-reasoning          █████··················· 474
-reconstruction             ████···················· 370
-pose                       ███····················· 276
-tracking                   ██······················ 190
-mapping                    █······················· 121
-VSLAM                      █······················· 94
-depth                      █······················· 75
-VIO                        █······················· 68
+VLA                        ████████████████████████ 2157
+navigation                 ██████████·············· 890
+spatial-reasoning          █████··················· 476
+reconstruction             ████···················· 372
+pose                       ███····················· 277
+tracking                   ██······················ 192
+mapping                    █······················· 122
+VSLAM                      █······················· 96
+depth                      █······················· 76
+VIO                        █······················· 70
 occupancy                  ························ 30
 VO                         ························ 17
 SfM                        ························ 15
@@ -78,28 +78,28 @@ SfM                        ························ 15
 
 ```
 axis value                 count
-feature-grid               ████████████████████████ 1355
-scene-graph                ███████················· 415
-pointmap                   ██████·················· 346
-sparse                     █████··················· 290
+feature-grid               ████████████████████████ 1372
+scene-graph                ███████················· 418
+pointmap                   ██████·················· 347
+sparse                     █████··················· 292
 3DGS                       █████··················· 265
-mesh                       ███····················· 188
-BEV                        ██······················ 138
-voxel                      ██······················ 122
-implicit-sdf               █······················· 57
+mesh                       ███····················· 191
+BEV                        ██······················ 139
+voxel                      ██······················ 123
+implicit-sdf               █······················· 58
 NeRF                       █······················· 30
-HD-map                     ························ 26
+HD-map                     ························ 27
 ```
 
 ## Sensor axis
 
 ```
 axis value                 count
-mono                       ████████████████████████ 1940
-multi-modal                ███████████████████····· 1517
-RGBD                       ██████·················· 507
-LiDAR                      █······················· 114
-IMU                        █······················· 60
+mono                       ████████████████████████ 1964
+multi-modal                ███████████████████····· 1534
+RGBD                       ██████·················· 513
+LiDAR                      █······················· 116
+IMU                        █······················· 61
 stereo                     █······················· 53
 event                      █······················· 51
 4D-radar                   ························ 27
@@ -110,6 +110,10 @@ sonar                      ························ 12
 
 ## ⚡ Leading edge (recent frontier-paradigm breakthroughs)
 
+- **[Coop3rSLAM: Infrastructure-less Cooperative SLAM with Feed-forward 3D Reconstruction Priors](https://arxiv.org/abs/2612.25705)** — `3R-SLAM-hybrid` · 2026-12-18
+  - _以 feed-forward 3D 重建先驗取代 C-SLAM 的稀疏特徵交換與耦合 joint PGO，把跨機對齊降級為「直接 relocalize 進本地圖」的 correspondence 問題，開出 decoupled local-optim / inter-agent-alignment 的新方法軸，具體解掉雜訊跨機約束累積變形地圖的既有失敗模式（32–65% 精度提升、通訊量降 2.7–43 倍）。_
+- **[WAIM: Scaling Cross-Embodiment Manipulation with World Action Image Models](https://arxiv.org/abs/2612.26898)** — `world-model-as-policy` · 2026-12-18
+  - _新在動作表徵軸：把 end-effector 位姿與夾爪狀態渲染成跨 embodiment 一致的 action-image 序列，讓異構動作空間落入同一視覺域，從而能直接承接通用的預訓練 video diffusion 動態先驗——解了過去跨機器人動作表徵無法共享、亦無法對齊視頻先驗的問題。_
 - **[RoboWorld4D: A Coherent 4D World Model Toward Real-Time Scene Forecasting for Robotic Manipulation](https://arxiv.org/abs/2612.23210)** — `world-model-as-policy` · 2026-12-17
   - _把 world model 從「重算力生成影片／密集 flow」推向單次 feed-forward、可在任意 query 點輸出 metric 3D 軌跡的 4D 預測，並以無需 object mask 的 Rigid Motion Coupling（可微配准拉齊剛體共動）解掉「計算成本 vs 物理／度量精度」的取捨，再把 3D goal flow 接入 10Hz 閉環策略——新軸在 feed-forward metric 4D world model 這一條與其作為即時政策引導的新能力。_
 - **[A Few Minutes of Robot Motion Make Location Words Usable for a VLA](https://arxiv.org/abs/2612.23524)** — `VLA` · 2026-12-17
@@ -122,10 +126,6 @@ sonar                      ························ 12
   - _把世界模型的未來預測顯式化為可編輯的 metric 4D 點軌跡，讓 agent 對幾何計畫做介入式修正，再把修正後的點 latent 解碼成動作，開啟「可檢視、可糾錯的幾何式世界模型」這條新軸，解決純像素預測無法被檢查與修正的既有缺陷，並在長時序組裝任務給出 20.8%→47.5% 的可量化增益。_
 - **[LRTI: Latent Real-Time Iteration for Per-Step Feedback in World-Model Planning](https://arxiv.org/abs/2612.19749)** — `world-model-as-policy` · 2026-12-16
   - _把經典 MPC 的 real-time iteration 遷移到凍結 image world model 的潛在計劃上：每步只需一次前向 rollout + 一階 Gauss-Newton 修正，即獲得逐步視覺閉環回饋，無需反傳、重訓或重新搜索，解了『世界模型搜索太貴、只能開環執行動作塊』這一既有瓶頸，並以 1/14 模型調用量追平逐步重規劃。_
-- **[SemAct-VLA: Causal Mask-to-Action Tuning for Online Target Rebinding](https://arxiv.org/abs/2612.21044)** — `VLA` · 2026-12-16
-  - _把 VLA 的「當前作用目標」從語言條件隱式編碼中外置成可變的 open-vocabulary mask binding，並以 post-switch 軌跡做因果調校，使「動作已開始後再換目標」成為先前 VLA 不具備的可干預能力——新在目標承諾與動作生成解耦這條軸（非單純場景應用）。_
-- **[EdiTok: Learning to Edit 3D Scenes in Token Space](https://arxiv.org/abs/2612.17889)** — `generative` · 2026-12-15
-  - _將 3D 場景編輯從 per-instance 優化 / 2D 逐幀編輯轉為「在緊湊 token 空間中學習生成式場景更新」：以單張編輯後視角為條件，用 Diffusion Transformer 直接變換場景 token，做到跨未見編輯類型泛化與多輪編輯，是此前 3D 場景更新做不到的新能力軸。_
 
 ---
 
