@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Spatial Intelligence Handbook",
-  "description": "Spatial AI for manipulation / aerial / driving / marine — 209 dissection / 214 篇深度解析 / 5-axis ontology v3.2 / GitHub-validated atlas",
+  "description": "Spatial AI for manipulation / aerial / driving / marine — 211 dissection / 216 篇深度解析 / 5-axis ontology v3.2 / GitHub-validated atlas",
   "colors": {
     "primary": "#0EA5E9",
     "light": "#38BDF8",
@@ -265,6 +265,7 @@
             "pages": [
               "foundations/spatial-math/overview.md",
               "foundations/spatial-math/bayesian_filtering_ekf_msckf.md",
+              "foundations/spatial-math/beyond_reprojection_error_camera_calibration_with__dissection.md",
               "foundations/spatial-math/bundle_adjustment.md",
               "foundations/spatial-math/camera_projection_view_geometry.md",
               "foundations/spatial-math/contact_based_optimization_for_collision_free_moti_dissection.md",
@@ -320,6 +321,7 @@
               "foundations/world-model/aether_dissection.md",
               "foundations/world-model/driveverse_agentic_driving_world_modeling_for_gene_dissection.md",
               "foundations/world-model/equations_not_networks_llm_written_robot_models_fo_dissection.md",
+              "foundations/world-model/factr_2_learning_external_force_sensing_for_commod_dissection.md",
               "foundations/world-model/genie_dissection.md",
               "foundations/world-model/getting_out_and_getting_back_world_and_behavior_gr_dissection.md",
               "foundations/world-model/github_failure_atlas.md",
