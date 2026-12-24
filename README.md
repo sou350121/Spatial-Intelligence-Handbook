@@ -86,7 +86,7 @@ Atlas 按 problem / representation / sensor / paradigm / time 五轴组织论文
 先查共用算法，再比较不同平台的约束。要解决具体部署问题，可直接进入对应的机器人平台目录。
 
 <details>
-<summary><b><code>foundations/</code></b> · 多个平台共用的基础方法 · <code>13 zones · 221 篇</code></summary>
+<summary><b><code>foundations/</code></b> · 多个平台共用的基础方法 · <code>13 zones · 223 篇</code></summary>
 
 3DGS / VGGT / Depth Foundation / 经典 SLAM 这些原语 —— 无论做 manipulation、aerial 还是 marine 最终都回到这里。学界按 "方法" 切,本书把所有 embodiment 共用的底层收齐一份,让上层不必重复造轮子。
 
