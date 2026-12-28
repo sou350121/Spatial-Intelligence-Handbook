@@ -5,15 +5,14 @@ Future: integrate with Pulsar's `memory/domains.json` multi-domain registry.
 
 Env vars required (at least one LLM key):
     DEEPSEEK_API_KEY    — DeepSeek deepseek-flash (primary, OpenAI-compatible)
-    DASHSCOPE_API_KEY   — Aliyun qwen (fallback, OpenAI-compatible)
 
 Env vars optional:
     TELEGRAM_BOT_TOKEN  — enable TG push (skipped gracefully if absent)
     TELEGRAM_CHAT_ID    — TG target chat ID
     SPATIAL_DRY_RUN=1   — collect + rate only, skip writes (dev/test)
     SPATIAL_DATE        — override "today" in YYYY-MM-DD (for backfill)
-    SPATIAL_LLM_PROVIDER=qwen        — skip DeepSeek, use the legacy qwen path
-    SPATIAL_DS_MODEL                 — override the DeepSeek model id
+    SPATIAL_DS_EFFORT                — low, high (default), max
+    SPATIAL_DS_MODEL                 — deepseek-flash only
     SPATIAL_DASHSCOPE_BASE_URL       — for a CodingPlan key (see the LLM block)
     SPATIAL_LLM_MODEL                — qwen model id, must match the base URL
 
@@ -36,16 +35,7 @@ ATLAS_JSONL = ATLAS_DIR / "atlas.jsonl"
 ATLAS_OVERVIEW = ATLAS_DIR / "overview.md"
 
 # ---- LLM ------------------------------------------------------------
-# Two providers behind one transport (scripts/pulsar/_llm.py):
-#   primary  — DeepSeek `deepseek-flash`   (DEEPSEEK_API_KEY)
-#   fallback — DashScope qwen              (DASHSCOPE_API_KEY)
-# See _llm.py's module docstring for the measured DeepSeek behaviour that the
-# transport is built around; this block is only the knobs.
-
-# DeepSeek is OpenAI-compatible and single-endpoint. `deepseek-chat`,
-# `deepseek-reasoner` and `deepseek-v4-flash` are all aliases that resolve to
-# `deepseek-flash`; the only other model is `deepseek-v4-pro`. There is no
-# `deepseek-v4.1-*`.
+# The transport only permits deepseek-flash. Legacy arguments cannot select a provider.
 DEEPSEEK_URL = "https://api.deepseek.com/chat/completions"
 DEEPSEEK_MODEL = os.environ.get("SPATIAL_DS_MODEL", "deepseek-flash")
 # NOT an output cap — DeepSeek scales how much it *reasons* to the max_tokens it
@@ -70,7 +60,7 @@ DASHSCOPE_BASE_URL = os.environ.get(
     "SPATIAL_DASHSCOPE_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1")
 LLM_MODEL = os.environ.get("SPATIAL_LLM_MODEL", "qwen-plus")
 
-# SPATIAL_LLM_PROVIDER=qwen forces the legacy single-provider path (skips DeepSeek).
+# Any other provider is rejected before sending a request.
 LLM_PROVIDER = os.environ.get("SPATIAL_LLM_PROVIDER", "deepseek").strip().lower()
 LLM_TIMEOUT = 300  # seconds; DeepSeek reasons for 3-20s/paper, minutes on long-form
 LLM_RETRY = 3

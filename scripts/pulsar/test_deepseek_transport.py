@@ -134,11 +134,20 @@ class TransportTests(unittest.TestCase):
         self.opener.assert_not_called()
 
     def test_non_deepseek_model_is_an_error_without_dispatch(self):
-        for model in ("qwen-plus", "deepseek-", "deepseek-flash\n", None, 1):
+        for model in ("deepseek-v4-pro", "qwen-plus", "deepseek-", "deepseek-flash\n", None, 1):
             with self.subTest(model=model), patch.object(llm, "DEEPSEEK_MODEL", model):
                 with self.assertRaisesRegex(llm.LLMError, "invalid_model"):
                     llm.chat([], qwen_key=SECRET)
         self.opener.assert_not_called()
+
+    def test_three_flash_efforts(self):
+        for level in ("low", "high", "max"):
+            with patch.object(llm, "FLASH_EFFORT", level):
+                self.assertTrue(self.post()["ok"])
+                self.assertEqual(json.loads(self.calls[-1][0].data)["reasoning_effort"],level)
+        with patch.object(llm, "FLASH_EFFORT", "invalid"):
+            self.fail_code(self.post(), "invalid_effort")
+        self.assertEqual(len(self.calls), 3)
 
     def test_post_checks_destination_before_credentials_dispatch(self):
         for url in ("https://evil.invalid/chat/completions", "http://api.deepseek.com/chat/completions",
@@ -172,7 +181,8 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(request.get_method(), "POST")
         self.assertEqual(request.get_header("Authorization"), "Bearer " + SECRET)
         self.assertEqual(json.loads(request.data), {"model": "deepseek-flash", "messages": messages,
-                                                  "temperature": .3, "max_tokens": 65536})
+                                                  "temperature": .3, "max_tokens": 65536,
+                                                  "thinking": {"type": "enabled"}, "reasoning_effort": "high"})
         self.assertEqual(timeout, 10)
         self.urlopen.assert_not_called()
 

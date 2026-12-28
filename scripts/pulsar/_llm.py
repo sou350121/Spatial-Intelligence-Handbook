@@ -43,9 +43,11 @@ def deepseek_key() -> str:
     return os.environ.get("DEEPSEEK_API_KEY", "").strip()
 
 
+FLASH_EFFORT = os.environ.get("SPATIAL_DS_EFFORT", "high")
+
+
 def _deepseek_model(model) -> bool:
-    return isinstance(model, str) and re.fullmatch(
-        r"deepseek-[A-Za-z0-9][A-Za-z0-9._-]*", model) is not None
+    return model == "deepseek-flash"
 
 
 def _post(url: str, api_key: str, payload: dict, timeout: int, label: str) -> dict:
@@ -54,6 +56,10 @@ def _post(url: str, api_key: str, payload: dict, timeout: int, label: str) -> di
         return {"ok": False, "error": "invalid_destination"}
     if not isinstance(payload, dict) or not _deepseek_model(payload.get("model")):
         return {"ok": False, "error": "invalid_model"}
+    effort = FLASH_EFFORT
+    if effort not in ("low", "high", "max"):
+        return {"ok": False, "error": "invalid_effort"}
+    payload = dict(payload, reasoning_effort=effort, thinking={"type": "enabled"})
     if not isinstance(api_key, str) or not api_key.strip():
         return {"ok": False, "error": "missing_deepseek_key"}
     try:
