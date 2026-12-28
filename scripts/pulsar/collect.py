@@ -9,6 +9,7 @@ Pure stdlib (urllib + xml.etree). No external deps.
 """
 from __future__ import annotations
 import datetime
+from email.utils import parsedate_to_datetime
 import json
 import os
 import re
@@ -38,6 +39,8 @@ def fetch_rss(url: str, timeout: int = 30) -> str:
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 PulsarSpatial/1.0"})
         with urllib.request.urlopen(req, timeout=timeout) as r:
+            if url in ARXIV_FEEDS.values() and (r.status != 200 or r.geturl() != url):
+                raise ValueError("unexpected arXiv RSS response")
             body = r.read().decode("utf-8", errors="replace")
             final = r.geturl()
             note = f" -> {final}" if final != url else ""
@@ -49,6 +52,43 @@ def fetch_rss(url: str, timeout: int = 30) -> str:
     except Exception as e:
         print(f"    ERR  {url}: {type(e).__name__}: {e}", file=sys.stderr)
         return ""
+
+
+# https://blog.arxiv.org/2026/11/25/holiday-announcement-schedule/
+# Eastern Sunday mailings move to Monday 20:00 ET. Only the intervening
+# Monday's RSS edition is affected. Never infer a holiday from empty XML.
+DEFERRED_RSS = {"2026-12-28": "2026-12-28T20:00:00-05:00",
+                "2027-01-04": "2027-01-04T20:00:00-05:00"}
+
+
+def verified_deferral(day: str, feeds: dict[str, str], *, now=None) -> bool:
+    if day not in DEFERRED_RSS or not feeds or set(feeds) != set(ARXIV_FEEDS):
+        return False
+    if now is None:
+        now = datetime.datetime.now(datetime.timezone.utc)
+    if now >= datetime.datetime.fromisoformat(DEFERRED_RSS[day]):
+        return False
+    midnight = datetime.datetime.fromisoformat(day + "T00:00:00-05:00")
+    for category, body in feeds.items():
+        try:
+            root = ET.fromstring(body)
+            channels = root.findall("channel")
+            if root.tag != "rss" or len(channels) != 1 or any(
+                    e.tag.split("}")[-1] in ("item", "entry") for e in root.iter()):
+                return False
+            channel = channels[0]
+            if any(len(channel.findall(tag)) != 1 for tag in
+                   ("title", "link", "pubDate", "lastBuildDate")):
+                return False
+            if (channel.findtext("title") != f"{category} updates on arXiv.org"
+                    or channel.findtext("link") not in
+                    (f"http://rss.arxiv.org/rss/{category}", ARXIV_FEEDS[category])
+                    or parsedate_to_datetime(channel.findtext("pubDate")) != midnight
+                    or not midnight <= parsedate_to_datetime(channel.findtext("lastBuildDate")) <= now):
+                return False
+        except (ET.ParseError, ValueError, TypeError, OverflowError):
+            return False
+    return True
 
 
 def parse_arxiv_rss(xml_text: str) -> list[dict]:
@@ -137,6 +177,7 @@ def collect_today() -> list[dict]:
     seen = load_seen()
     all_papers = []
     cat_counts = {}
+    empty_feeds = {}
     replay = bool(os.environ.get("SPATIAL_BATCH_SHA256"))
 
     for category, url in ARXIV_FEEDS.items():
@@ -145,6 +186,8 @@ def collect_today() -> list[dict]:
         xml = (fetch_announcement_xml(category, datetime.date.fromisoformat(today))
                if replay else fetch_rss(url))
         papers = parse_arxiv_rss(xml)
+        if not replay and not papers:
+            empty_feeds[category] = xml
         if replay and not papers:
             raise ValueError(f"arXiv edition is empty for {category}")
         for p in papers:
@@ -156,6 +199,10 @@ def collect_today() -> list[dict]:
     for c, n in cat_counts.items():
         print(f"    {c}: {n}", file=sys.stderr)
 
+    if not all_papers and not replay and verified_deferral(today, empty_feeds):
+        print(f"arXiv deferred: {len(empty_feeds)} verified empty feeds for {today}, "
+              f"next announcement {DEFERRED_RSS[today]}. No papers counted.", file=sys.stderr)
+        return []
     if not all_papers:
         expected = datetime.date.fromisoformat(today) - datetime.timedelta(days=1)
         print(f"  RSS empty; verifying official arXiv edition {expected}", file=sys.stderr)

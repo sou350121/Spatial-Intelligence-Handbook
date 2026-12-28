@@ -142,6 +142,35 @@ class Delivery(unittest.TestCase):
             save.assert_not_called()
             rss.assert_not_called()
 
+    def test_verified_holiday_requires_all_current_official_channels(self):
+        day = '2026-12-28'
+        now = dt.datetime.fromisoformat('2026-12-28T11:00:00+00:00')
+        feeds = {k: f'<rss><channel><title>{k} updates on arXiv.org</title>'
+                 f'<link>{v}</link><pubDate>Mon, 28 Dec 2026 00:00:00 -0500</pubDate>'
+                 '<lastBuildDate>Mon, 28 Dec 2026 05:00:02 +0000</lastBuildDate>'
+                 '</channel></rss>' for k, v in collect.ARXIV_FEEDS.items()}
+        check = lambda items: collect.verified_deferral(day, items, now=now)
+        self.assertTrue(check(feeds))
+        self.assertFalse(check({}))
+        self.assertFalse(check(dict(list(feeds.items())[1:])))
+        self.assertFalse(collect.verified_deferral('2026-12-29', feeds, now=now))
+        self.assertFalse(collect.verified_deferral(day, feeds, now=now + dt.timedelta(hours=14)))
+        body = feeds['cs.RO']
+        for bad in ('', '<rss/>', feeds['cs.AI'], body.replace('28 Dec', '25 Dec'),
+                    body.replace('05:00:02', '04:59:59'), body.replace('05:00:02', '13:00:00'),
+                    body.replace('rss.arxiv.org', 'example.org'), body.replace('pubDate', 'other'),
+                    body.replace('</channel>', '<item/></channel>')):
+            with self.subTest(bad=bad):
+                self.assertFalse(check({**feeds, 'cs.RO': bad}))
+        with patch.object(collect, 'today_str', return_value=day), \
+             patch.object(collect, 'fetch_rss', side_effect=list(feeds.values())), \
+             patch.object(collect, 'load_seen', return_value={}), \
+             patch.object(collect, 'verified_deferral', return_value=True) as verify, \
+             patch.object(collect, 'fetch_announcement_xml') as fallback:
+            self.assertEqual(collect.collect_today(), [])
+            verify.assert_called_once_with(day, feeds)
+            fallback.assert_not_called()
+
     def test_only_completed_ratings_are_saved_after_successful_post(self):
         batch = [{'id':str(i)} for i in range(81)]
         rated = [{'id':'0','rating':'⚡'}, {'id':'1','rating':'❌'}]
