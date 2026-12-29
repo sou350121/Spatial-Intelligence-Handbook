@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Spatial Intelligence Handbook",
-  "description": "Spatial AI for manipulation / aerial / driving / marine — 228 dissection / 229 篇深度解析 / 5-axis ontology v3.2 / GitHub-validated atlas",
+  "description": "Spatial AI for manipulation / aerial / driving / marine — 229 dissection / 230 篇深度解析 / 5-axis ontology v3.2 / GitHub-validated atlas",
   "colors": {
     "primary": "#0EA5E9",
     "light": "#38BDF8",
@@ -271,6 +271,7 @@
             "group": "Spatial Math",
             "pages": [
               "foundations/spatial-math/overview.md",
+              "foundations/spatial-math/anytime_global_tensor_motion_planning_dissection.md",
               "foundations/spatial-math/bayesian_filtering_ekf_msckf.md",
               "foundations/spatial-math/beyond_reprojection_error_camera_calibration_with__dissection.md",
               "foundations/spatial-math/bundle_adjustment.md",
