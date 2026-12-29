@@ -9,7 +9,10 @@ const require=createRequire(path.resolve(prefix,'__resolve.cjs'));
 const {compile}=await import(pathToFileURL(require.resolve('@mdx-js/mdx')).href);
 const {default:math}=await import(pathToFileURL(require.resolve('remark-math')).href);
 const {default:gfm}=await import(pathToFileURL(require.resolve('remark-gfm')).href);
-function strictMathFences(){return tree=>{function visit(n){if(n.type==='math'&&n.meta?.trim())throw new Error('Display math delimiters must be on their own lines');for(const c of n.children||[])visit(c);}visit(tree);};}
+function strictMathFences(){return tree=>{function visit(n){
+ if(n.type==='math'&&n.meta?.trim())throw Object.assign(new Error('Display math delimiters must be on their own lines'),n.position?.start);
+ for(const c of n.children||[])visit(c);
+};visit(tree);};}
 const compilePage=source=>compile(source,{remarkPlugins:[math,gfm,strictMathFences]});
 if(process.argv[2]==='--draft'){
  process.stdin.setEncoding('utf8');

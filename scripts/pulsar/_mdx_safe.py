@@ -50,11 +50,31 @@ def _math_parts(line):
 
 def safe_markdown(text):
     output=[];fence=None;inline=None;comment=False;display=False
-    for line in text.splitlines(keepends=True):
+    lines=text.splitlines(keepends=True)
+    for row,line in enumerate(lines):
         if display:
+            end=re.fullmatch(r'([^$\n]+)\$\$[ \t]*(\n?)',line)
+            if end and end[1].strip() and not end[1].endswith('\\'):
+                output.append(end[1]+'\n$$'+end[2])
+                display=False
+                continue
             output.append(line)
             if line.strip()=='$$':display=False
             continue
+        # Split an attached display delimiter only for a complete multi-line
+        # formula. Never consume a paragraph, a second opener or a code fence.
+        if not fence and not inline and not comment:
+            start=re.fullmatch(r'( {0,3})\$\$([^$\n]+)\n',line)
+            if start and start[2].strip():
+                for j in range(row+1,min(len(lines),row+81)):
+                    part=lines[j].strip()
+                    if not part or part.startswith(('```','~~~','<!--','#','>','|')):break
+                    if '$' not in part:continue
+                    if re.fullmatch(r'[^$]*\$\$',part) and not part.endswith('\\$$'):
+                        output.append(start[1]+'$$\n'+start[2]+'\n')
+                        display=True
+                    break
+                if display:continue
         if not fence and not inline and not comment and line.strip()=='$$':
             display=True;output.append(line);continue
         if not line.strip() and not fence and not comment:

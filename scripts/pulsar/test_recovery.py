@@ -129,6 +129,15 @@ class Workflow(unittest.TestCase):
 
 
 class MdxAndArchive(unittest.TestCase):
+    def test_attached_display_delimiters(self):
+        from _mdx_safe import safe_markdown
+        fixed = '$$\nx_{t+1}\n+y_{t}\n$$\n'
+        for text in ('$$x_{t+1}\n+y_{t}$$\n', '$$\nx_{t+1}\n+y_{t}$$\n',
+                     '$$x_{t+1}\n+y_{t}\n$$\n', fixed):
+            self.assertEqual(safe_markdown(text), fixed)
+        for text in ('```\n$$x\ny$$\n```', '$$x$$', '$$5\n\n$$6', '$$a\n\n$$'):
+            self.assertEqual(safe_markdown(text), text)
+
     def test_currency_and_orphan_dollar_do_not_leak_math_across_paragraphs(self):
         from _mdx_safe import safe_markdown
         for text in (r'cost \$10', 'cost $40', 'incomplete $'):
