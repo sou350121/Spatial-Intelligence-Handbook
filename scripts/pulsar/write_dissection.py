@@ -458,6 +458,10 @@ def pick_candidate(atlas_path: Path, covered_ids: set[str],
         r = json.loads(line)
         if r.get("id") in covered_ids:            # dedup by canonical arXiv id
             continue
+        # https://arxiv.org/abs/2603.29383v2 — withdrawn by the author on
+        # 2026-07-21. Preserve the historical atlas row, never substitute v1.
+        if r.get("id") == "2603.29383":
+            continue
         ax = r.get("axes", {})
         if ax.get("paradigm") in ("VLA", "world-model-as-policy"):
             continue

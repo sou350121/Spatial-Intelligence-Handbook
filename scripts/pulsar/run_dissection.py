@@ -165,6 +165,9 @@ def write_one(cand: dict, api_key: str, dry: bool, *, skipped: dict | None = Non
     for attempt in range(3):
         md = wd.call_qwen(wd.TEMPLATE + (
             "\n排版：行内公式用同一行成对的 $，多行公式用独占一行的 $$ 开闭。"
+            "不要使用 $$公式$$，也不要在列表、引用或表格里写独立数学块。"
+            "§1.1 必须有系统对比表，表头为 | 模块 | 输入 | 输出 | 训练与推理差异 |。"
+            "若原文没有训练阶段或未说明某项，请写不适用或未报告，不能编造。"
             "表格内不要换行或插入未转义的竖线。代码用反引号，普通金额的美元符号写作 US＄。"
         ), user + feedback, api_key)
         md = re.sub(r"^```markdown\s*|\s*```$", "", md.strip()).replace("<module>", zone.split("/")[-1])

@@ -23,6 +23,19 @@ import write_dissection as wd
 
 
 class Delivery(unittest.TestCase):
+    def test_withdrawn_id_neither_consumes_a_slot_nor_changes_history(self):
+        with tempfile.TemporaryDirectory() as temp:
+            atlas = Path(temp) / "atlas.jsonl"
+            def row(aid):
+                return json.dumps(dict(id=aid, axes={"problem":"VO"}, title="VO", rating="🔧"))
+            old = row("2603.29383")
+            atlas.write_text(old, encoding="utf-8")
+            self.assertIsNone(wd.pick_candidate(atlas, set(), {}))
+            original = old + "\n" + row("2608.25690")
+            atlas.write_text(original, encoding="utf-8")
+            self.assertEqual(wd.pick_candidate(atlas, set(), {})["id"], "2608.25690")
+            self.assertEqual(atlas.read_text(encoding="utf-8"), original)
+
     def test_draft_compiler_distinguishes_syntax_from_tool_failure(self):
         with patch.object(rd.subprocess, 'run') as run:
             run.return_value = rd.subprocess.CompletedProcess([], 2, '{"line":3,"column":1}')
