@@ -150,7 +150,10 @@ def write_one(cand: dict, api_key: str, dry: bool, *, skipped: dict | None = Non
     feedback = ''
     # generate → structural guard → fact-check; rejected facts inform the retry.
     for attempt in range(3):
-        md = wd.call_qwen(wd.TEMPLATE, user + feedback, api_key)
+        md = wd.call_qwen(wd.TEMPLATE + (
+            "\n排版：行内公式用同一行成对的 $，多行公式用独占一行的 $$ 开闭。"
+            "表格内不要换行或插入未转义的竖线。代码用反引号，普通金额的美元符号写作 US＄。"
+        ), user + feedback, api_key)
         md = re.sub(r"^```markdown\s*|\s*```$", "", md.strip()).replace("<module>", zone.split("/")[-1])
         md = safe_markdown(md)
         full = wd.ontology_header(axes) + md + f"\n\n<!-- source: https://arxiv.org/abs/{aid} -->\n"

@@ -129,6 +129,24 @@ class Workflow(unittest.TestCase):
 
 
 class MdxAndArchive(unittest.TestCase):
+    def test_currency_and_orphan_dollar_do_not_leak_math_across_paragraphs(self):
+        from _mdx_safe import safe_markdown
+        for text in (r'cost \$10', 'cost $40', 'incomplete $'):
+            draft = text + '\n\nset {x, y: z} and {x'
+            actual = safe_markdown(draft)
+            self.assertEqual(actual, text + '\n\nset &#123;x, y: z&#125; and &#123;x')
+            self.assertEqual(safe_markdown(actual), actual)
+
+    def test_literal_price_before_real_math_and_code(self):
+        from _mdx_safe import safe_markdown
+        draft = r'\$5 and $x_{i}<y$ but {a: x, y} and `{a}`'
+        self.assertEqual(safe_markdown(draft), draft.replace('{a: x, y}', '&#123;a: x, y&#125;'))
+
+    def test_multiline_display_keeps_tex_and_escapes_following_prose(self):
+        from _mdx_safe import safe_markdown
+        block = '$$\n' + r'\sum_{i} a_{i} < \tau' + '\n$$\n'
+        self.assertEqual(safe_markdown(block+'{a}'), block+'&#123;a&#125;')
+
     def test_old_and_new_ontology_formats_have_identical_values(self):
         sys.path.insert(0,str(rd.REPO/'scripts'))
         import query_ontology as query

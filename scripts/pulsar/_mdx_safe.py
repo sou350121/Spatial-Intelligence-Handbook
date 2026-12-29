@@ -30,9 +30,35 @@ def compatible_comments(text):
     flush();return ''.join(result)
 
 
+def _math_parts(line):
+    """Only paired, unescaped dollar runs can enclose inline math."""
+    tokens = re.finditer(r'<!--|-->|\x60+|\$+', line)
+    previous = 0
+    for m in tokens:
+        token = m[0]
+        if token.startswith('$'):
+            start = m.start()
+            while start and line[start-1] == '\\':
+                start -= 1
+            if (m.start() - start) % 2:
+                continue
+        yield line[previous:m.start()], None
+        yield token, m.end()
+        previous = m.end()
+    yield line[previous:], None
+
+
 def safe_markdown(text):
-    output=[];fence=None;inline=None;comment=False;math=None
+    output=[];fence=None;inline=None;comment=False;display=False
     for line in text.splitlines(keepends=True):
+        if display:
+            output.append(line)
+            if line.strip()=='$$':display=False
+            continue
+        if not fence and not inline and not comment and line.strip()=='$$':
+            display=True;output.append(line);continue
+        if not line.strip() and not fence and not comment:
+            inline=None
         marker=re.match(r'^ {0,3}(`{3,}|~{3,})',line)
         if marker and inline is None and not comment:
             token=marker.group(1)
@@ -41,15 +67,18 @@ def safe_markdown(text):
             output.append(line);continue
         if fence:
             output.append(line);continue
-        parts=re.split(r'(<!--|-->|`+|\${1,2})',line)
-        for part in parts:
+        math=None
+        parts=list(_math_parts(line))
+        last={t:i for i,(t,pos) in enumerate(parts) if pos is not None}
+        for i,(part,end) in enumerate(parts):
             if comment:
                 output.append(part)
                 if part=='-->':comment=False
             elif part=='<!--' and inline is None:
                 comment=True;output.append(part)
-            elif part in {'$','$$'} and inline is None:
-                if math is None:math=part
+            elif end is not None and part in {'$','$$'} and inline is None:
+                if math is None and last[part] > i:
+                    math=part
                 elif math==part:math=None
                 output.append(part)
             elif math:output.append(part)
