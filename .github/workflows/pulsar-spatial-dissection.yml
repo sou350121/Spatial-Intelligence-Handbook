@@ -1,17 +1,15 @@
 name: Pulsar Spatial Dissection
 
-# Daily: qwen drafts several new deep-dive dissections from surfaced perception
+# Daily: DeepSeek Flash drafts several new deep-dive dissections from surfaced perception
 # papers and auto-commits them to main. The handbook grows every day.
 #
-# Quality gates (no human in the daily loop — qwen quota is ample, so verification
-# is a second qwen pass, not a PR review):
+# Quality gates include a separate factual review.
 #   1. structural guard — 14-item template must be complete (regenerate up to 3x)
-#   2. qwen fact-check   — a second qwen pass flags hallucinated numbers/names/layers
+#   2. DeepSeek Flash fact-check   — a second DeepSeek Flash pass flags hallucinated numbers/names/layers
 #   3. audit-green gate  — nothing is pushed unless handbook_audit.py passes
 # Opus/human review is periodic (spot-audit), not per-article.
 #
-# Required secrets: DEEPSEEK_API_KEY (primary) and/or DASHSCOPE_API_KEY (qwen
-# fallback) — shared with the daily pipeline.
+# Required secret: DEEPSEEK_API_KEY (Flash only).
 
 on:
   schedule:
@@ -42,13 +40,13 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Prepare pinned MDX compiler before drafting
+        run: bash scripts/pulsar/check-site-mdx.sh --prepare
+
       - name: DeepSeek writes dissections (guarded + fact-checked)
         env:
-          # DeepSeek is primary; DASHSCOPE stays as the qwen fallback.
-          # Either alone is enough to run — scripts/pulsar/_llm.py logs
-          # loudly and fails the step when neither works.
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
+          SPATIAL_DS_EFFORT: ${{ vars.SPATIAL_DS_EFFORT || 'high' }}
         run: |
           # Preserve source, quality and provider failures through tee.
           # Empty pools are valid skips. Only verified pushes resolve the alert.
@@ -88,12 +86,12 @@ jobs:
             exit 1
           fi
 
-          bash scripts/pulsar/check-site-mdx.sh
+          bash scripts/pulsar/check-site-mdx.sh --prepared
 
           git config user.name "Pulsar Bot"
           git config user.email "noreply@anthropic.com"
           git add -A
-          git commit -q -m "feat(handbook): +${N} dissection(s) (qwen daily, guard+factcheck+audit-green)"
+          git commit -q -m "feat(handbook): +${N} dissection(s) (DeepSeek Flash daily, guard+factcheck+audit-green)"
           git pull --rebase origin main || { echo "rebase conflict"; exit 1; }
           git push origin main || { git pull --rebase origin main && git push origin main; }
           git fetch --no-tags origin main

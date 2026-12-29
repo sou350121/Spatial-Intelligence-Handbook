@@ -2,7 +2,7 @@
 """Generate create-only dissections for the existing audited publication workflow.
 
 Pick a perception paper from the atlas, fetch its full text, classify its zone,
-then generate and verify it with DeepSeek (qwen remains the configured fallback).
+then generate and verify it with DeepSeek Flash.
 The existing GitHub workflow synchronizes generated metadata and runs the full
 handbook audit before publishing. This script performs no git or network writes.
 
@@ -14,14 +14,15 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import subprocess
 import re
 import sys
 import urllib.error
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from _config import get_env
 import write_dissection as wd
+from _config import get_env
 from _mdx_safe import safe_markdown
 
 REPO = Path(__file__).resolve().parent.parent.parent
@@ -105,13 +106,25 @@ def classify_zone(title: str, axes: dict, api_key: str) -> str:
         + "\n".join(zones)
         + f"\n\n论文标题: {title}\nontology: {json.dumps(axes, ensure_ascii=False)}\n只输出一个目录路径。"
     )
-    # max_tokens=40 caps the qwen fallback; DeepSeek gets the full reasoning
-    # budget instead (a 40-token DeepSeek call returns only truncation).
+    # The shared Flash client reserves a separate reasoning budget.
     ans = wd.call_qwen("你是 Spatial-Handbook 的归档分类器，只输出一个目录路径。", prompt,
                        api_key, max_tokens=40).strip().strip("`").strip()
     if ans in zones:
         return ans
     raise ValueError('Classifier did not select a permitted indexed destination')
+
+
+def draft_issue(source):
+    result = subprocess.run(
+        ['node', str(Path(__file__).with_name('check_site_mdx.mjs')), '--draft'],
+        input=source, encoding='utf-8', stdout=subprocess.PIPE, timeout=30)
+    if result.returncode == 2:
+        issue = json.loads(result.stdout)
+        if isinstance(issue, dict) and all(type(issue.get(k)) is int and issue[k] >= 0 for k in ('line','column')):
+            return issue
+        raise ValueError('invalid draft compiler response')
+    result.check_returncode()
+    return None
 
 
 def write_one(cand: dict, api_key: str, dry: bool, *, skipped: dict | None = None) -> str | None:
@@ -163,7 +176,19 @@ def write_one(cand: dict, api_key: str, dry: bool, *, skipped: dict | None = Non
             print(f"  attempt {attempt+1}: guard missing {missing}; regen", file=sys.stderr)
             feedback = '\n\n上次草稿缺少这些结构，重写时必须补齐：' + json.dumps(missing, ensure_ascii=False)
             continue
-        # Mechanical anti-fabrication gate (string-match; can't be fooled like qwen-judging-qwen).
+        # Use the publication compiler inside the original three attempts.
+        if get_env('PULSAR_MDX_PREFIX', required=False):
+            issue = draft_issue(full)
+            if issue:
+                print(f"  attempt {attempt+1}: MDX syntax at {issue['line']}:{issue['column']}; regen", file=sys.stderr)
+                lines = full.splitlines()
+                n = issue['line']
+                context = lines[n-1][:400] if 1 <= n <= len(lines) else ''
+                feedback = ('\n\n上次草稿 MDX 编译失败。重写时将复杂公式写为独立的数学块，'
+                            '表格和列表中改用行内代码表达集合或带大括号的公式。'
+                            '以下是上次的出错行，仅供排版纠错，所有事实必须重新核对原文：' + json.dumps(context, ensure_ascii=False))
+                continue
+        # Mechanical anti-fabrication gate.
         ng = wd.numeric_grounding_issues(full, verify_text)
         if ng:
             print(f"  attempt {attempt+1}: {len(ng)} ungrounded numbers/URLs (e.g. {ng[:2]}); regen", file=sys.stderr)
@@ -202,7 +227,7 @@ def main() -> int:
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--count", type=int, default=1, help="dissections to write this run")
     args = ap.parse_args()
-    api_key = get_env("DASHSCOPE_API_KEY", required=False)  # fallback only; see _llm.py
+    api_key = ""  # Legacy parameter. Only the shared Flash client loads credentials.
 
     placed = []
     skipped = {}

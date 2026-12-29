@@ -4,10 +4,10 @@ name: Pulsar Spatial Dissection Audit
 # The daily pipeline's inline qwen-factcheck has a blind spot (it passed its own
 # fabrications, 2026-07-21). This independent re-audit copies what made the Opus
 # audit succeed — fresh fuller source fetch + mechanical numeric-grounding gate +
-# a qwen cite-or-NOTFOUND pass — and files a GitHub issue listing SUSPECT articles
+# a Flash cite-or-NOTFOUND pass — and files a GitHub issue listing SUSPECT articles
 # for human review. It does not auto-retract (surfacing, not destroying).
 #
-# Required secrets: DEEPSEEK_API_KEY (primary) and/or DASHSCOPE_API_KEY (fallback).
+# Required secret: DEEPSEEK_API_KEY (Flash only).
 
 on:
   schedule:
@@ -37,11 +37,8 @@ jobs:
 
       - name: Re-audit the week's dissections for fabrication
         env:
-          # DeepSeek is primary; DASHSCOPE stays as the qwen fallback.
-          # Either alone is enough to run — scripts/pulsar/_llm.py logs
-          # loudly and fails the step when neither works.
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
+          SPATIAL_DS_EFFORT: ${{ vars.SPATIAL_DS_EFFORT || 'high' }}
         run: |
           python3 scripts/pulsar/audit_dissections.py --days 8 > /tmp/audit.md 2> /tmp/audit.err || true
           cat /tmp/audit.md
@@ -59,9 +56,9 @@ jobs:
           fi
           TITLE="[dissection-audit] ${N} suspect article(s) need verification"
           {
-            echo "Weekly qwen+mechanical fabrication audit flagged ${N} dissection(s)."
+            echo "Weekly Flash+mechanical fabrication audit flagged ${N} dissection(s)."
             echo "Each SUSPECT has ungrounded numbers (\`[num]\`, not in source) and/or"
-            echo "unciteable claims (\`[cite]\`, qwen found NO supporting sentence)."
+            echo "unciteable claims (\`[cite]\`, Flash found NO supporting sentence)."
             echo "Review + fix (mark UNVERIFIED / correct to source value) or retract."
             echo ""
             cat /tmp/audit.md

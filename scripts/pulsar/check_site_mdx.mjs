@@ -10,6 +10,19 @@ const {compile}=await import(pathToFileURL(require.resolve('@mdx-js/mdx')).href)
 const {default:math}=await import(pathToFileURL(require.resolve('remark-math')).href);
 const {default:gfm}=await import(pathToFileURL(require.resolve('remark-gfm')).href);
 function strictMathFences(){return tree=>{function visit(n){if(n.type==='math'&&n.meta?.trim())throw new Error('Display math delimiters must be on their own lines');for(const c of n.children||[])visit(c);}visit(tree);};}
+const compilePage=source=>compile(source,{remarkPlugins:[math,gfm,strictMathFences]});
+if(process.argv[2]==='--draft'){
+ process.stdin.setEncoding('utf8');
+ let draft='';
+ for await(const chunk of process.stdin)draft+=chunk;
+ try{await compilePage(draft);}
+ catch(e){
+  if(!e.ruleId && e.message!=='Display math delimiters must be on their own lines')throw e;
+  // Never emit raw text from a failed candidate into the Actions logs.
+  console.log(JSON.stringify({line:e.line||0,column:e.column||0}));
+  process.exitCode=2;
+ }
+}else{
 const root=path.resolve(process.argv[2]||'.');
 const zones=new Set(['benchmarks','bridge-to-vla','cheat-sheet','companies','crossing','deployment','embodiments','foundations','reports']);
 const pages=new Set();
@@ -24,9 +37,10 @@ for(const p of [...pages].sort()){
   let source;
   try{source=await readFile(p,'utf8');}
   catch(e){if(e.code==='ENOENT'&&p.endsWith('.md'))source=await readFile(p+'x','utf8');else throw e;}
-  await compile(source,{remarkPlugins:[math,gfm,strictMathFences]});
+  await compilePage(source);
  }
- catch(e){errors.push({path:path.relative(root,p).replaceAll('\\','/'),error:String(e.message)});}
+ catch(e){errors.push({path:path.relative(root,p).replaceAll('\\','/'),error:String(e.message),line:e.line,column:e.column});}
 }
 console.log(JSON.stringify({ok:errors.length===0,pages:pages.size,errors},null,2));
 if(errors.length)process.exitCode=1;
+}

@@ -23,6 +23,19 @@ import write_dissection as wd
 
 
 class Delivery(unittest.TestCase):
+    def test_draft_compiler_distinguishes_syntax_from_tool_failure(self):
+        with patch.object(rd.subprocess, 'run') as run:
+            run.return_value = rd.subprocess.CompletedProcess([], 2, '{"line":3,"column":1}')
+            self.assertEqual(rd.draft_issue('draft'), {"line":3, "column":1})
+            run.return_value = rd.subprocess.CompletedProcess([], 0, '')
+            self.assertIsNone(rd.draft_issue('draft'))
+            run.return_value = rd.subprocess.CompletedProcess([], 1, '')
+            with self.assertRaises(rd.subprocess.CalledProcessError):
+                rd.draft_issue('draft')
+            run.return_value = rd.subprocess.CompletedProcess([], 2, '{}')
+            with self.assertRaises(ValueError):
+                rd.draft_issue('draft')
+
     def setUp(self):
         env = patch.dict(os.environ, {"SPATIAL_BATCH_SHA256": ""})
         env.start()

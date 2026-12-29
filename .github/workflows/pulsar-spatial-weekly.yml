@@ -4,8 +4,7 @@ name: Pulsar Spatial Weekly
 # Aggregates reports/spatial-daily/ from the past 7 days into a forward-looking weekly
 # synthesis → reports/weekly/YYYY-Www.md.
 #
-# Required GitHub Secrets: DEEPSEEK_API_KEY (primary) and/or DASHSCOPE_API_KEY
-# (qwen fallback) — both shared with the daily pipeline.
+# Required secret: DEEPSEEK_API_KEY (Flash only).
 # Manual trigger: Actions tab → Pulsar Spatial Weekly → Run workflow.
 
 on:
@@ -46,11 +45,8 @@ jobs:
 
       - name: Run weekly synthesis
         env:
-          # DeepSeek is primary; DASHSCOPE stays as the qwen fallback.
-          # Either alone is enough to run — scripts/pulsar/_llm.py logs
-          # loudly and fails the step when neither works.
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
+          SPATIAL_DS_EFFORT: ${{ vars.SPATIAL_DS_EFFORT || 'high' }}
         run: |
           python3 scripts/pulsar/run_weekly.py
 
