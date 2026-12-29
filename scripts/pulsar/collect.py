@@ -21,6 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from _arxiv_announcement import fetch_announcement_xml
+from _arxiv_submissions import fetch_submissions
 from _config import (
     ARXIV_FEEDS, KEYWORDS_A, KEYWORDS_B_BOOST, KEYWORDS_C_REJECT,
     DEDUP_FILE, DEDUP_WINDOW_DAYS, SKIP_WEEKENDS, today_str,
@@ -207,7 +208,16 @@ def collect_today() -> list[dict]:
         expected = datetime.date.fromisoformat(today) - datetime.timedelta(days=1)
         print(f"  RSS empty; verifying official arXiv edition {expected}", file=sys.stderr)
         for category in ARXIV_FEEDS:
-            papers = parse_arxiv_rss(fetch_announcement_xml(category, expected, datetime.date.fromisoformat(today)))
+            try:
+                edition = fetch_announcement_xml(category, expected, datetime.date.fromisoformat(today))
+            except ValueError as exc:
+                if replay or str(exc) != f"arXiv {category} has no verified edition for {expected}":
+                    raise
+                # Replace the entire window. Never combine two date conventions.
+                all_papers, proof = fetch_submissions(list(ARXIV_FEEDS), datetime.date.fromisoformat(today))
+                print("  Official arXiv submissions:", proof, file=sys.stderr)
+                break
+            papers = parse_arxiv_rss(edition)
             for paper in papers:
                 paper["category"] = category
             all_papers.extend(papers)

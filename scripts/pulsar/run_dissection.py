@@ -242,7 +242,18 @@ def main() -> int:
             print("NO_CANDIDATE (pool exhausted)", file=sys.stderr)
             break
         done_ids.add(cand["id"])          # don't re-pick within this run
-        rel = write_one(cand, api_key, args.dry, skipped=skipped)
+        try:
+            rel = write_one(cand, api_key, args.dry, skipped=skipped)
+        except wd._llm.LLMError as exc:
+            # write_one creates a file only after every content gate passes.
+            # Retain earlier successes, leave the unfinished ID eligible, and
+            # stop spending on this batch. All other provider errors propagate.
+            if not placed or str(exc) != "deepseek: timeout_exhausted":
+                raise
+            skipped[cand["id"]] = "writer_timeout"
+            print(f"::warning::Flash timeout on {cand['id']}. Retaining {len(placed)} verified draft(s).",
+                  file=sys.stderr)
+            break
         if rel and not args.dry:
             placed.append(rel)
         if args.dry:

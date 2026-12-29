@@ -90,6 +90,27 @@ class Delivery(unittest.TestCase):
         self.assertIn('rejected=1', log)
         self.assertNotIn('status=source_blocked', log)
 
+    def test_timeout_can_only_preserve_previously_verified_work(self):
+        for prefix, reason, retained in [
+            ([], "timeout_exhausted", False), (["ok.md"], "timeout_exhausted", True),
+            (["ok.md"], "http_402", False), (["ok.md"], "unparseable_json_body", False),
+        ]:
+            with self.subTest(reason=reason, retained=retained), \
+                 patch.object(sys, "argv", ["run_dissection", "--count", "3"]), \
+                 patch.object(rd, "covered_ids", return_value=set()), \
+                 patch.object(rd, "covered_repr", return_value={}), \
+                 patch.object(wd, "pick_candidate", side_effect=[{"id": str(i)} for i in range(3)]), \
+                 patch.object(rd, "write_one", side_effect=prefix + [_llm.LLMError("deepseek: " + reason)]) as writer, \
+                 contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
+                if retained:
+                    self.assertEqual(rd.main(), 0)
+                    self.assertEqual(out.getvalue().strip(), "path=ok.md")
+                    self.assertIn("writer_timeout", err.getvalue())
+                else:
+                    with self.assertRaises(_llm.LLMError):
+                        rd.main()
+                self.assertEqual(writer.call_count, len(prefix) + 1)
+
     def test_provider_error_is_not_a_source_skip(self):
         with self.assertRaises(_llm.LLMError):
             self.dissection(1, _llm.LLMError('deepseek: http_402'))

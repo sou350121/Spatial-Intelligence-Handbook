@@ -32,7 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from _config import (
-    REPORTS_DIR, REPORT_TOP_N, REPORT_RETENTION_DAYS,
+    ARXIV_FEEDS, REPORTS_DIR, REPORT_TOP_N, REPORT_RETENTION_DAYS,
     TG_API, TG_PARSE_MODE, TG_MAX_LEN,
     today_str, is_dry_run, get_env,
 )
@@ -69,13 +69,16 @@ def build_markdown(papers: list[dict], date: str) -> str:
     # reader could not tell a real report from a placeholder by its header.
     models = sorted({p["model"] for p in papers if p.get("model")})
     rated_by = " + ".join(models) if models else "unrated"
+    source = "arXiv " + " / ".join(ARXIV_FEEDS)
+    if any(p.get("submitted") for p in papers):
+        source += " · official API · 按首次提交时间（UTC）筛选，非公告日期"
 
     lines = [
         f"# Spatial Daily — {date}",
         "",
         f"> Pulsar pipeline auto-generated. {len(papers)} papers rated; "
         f"⚡ {len(by_rating['⚡'])} · 🔧 {len(by_rating['🔧'])} · 📖 {len(by_rating['📖'])}",
-        f"> Sources: arxiv cs.RO / cs.CV / cs.AI / cs.LG · Filter: keyword-A ∩ ¬reject-C · Rate: {rated_by}",
+        f"> Sources: {source} · Filter: keyword-A ∩ ¬reject-C · Rate: {rated_by}",
         "",
         "---",
         "",
@@ -89,6 +92,8 @@ def build_markdown(papers: list[dict], date: str) -> str:
         lines.append("")
         for p in bucket:
             cat = p.get("category", "?")
+            if p.get("submitted"):
+                cat += f" · 提交于 {p['submitted'][:10]} UTC"
             boost = " ⭐" if p.get("boost") else ""
             tags = " · ".join(p.get("tags", [])) or ""
             tags_str = f" *[{tags}]*" if tags else ""
