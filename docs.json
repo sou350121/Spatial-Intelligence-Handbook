@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Spatial Intelligence Handbook",
-  "description": "Spatial AI for manipulation / aerial / driving / marine — 231 dissection / 231 篇深度解析 / 5-axis ontology v3.2 / GitHub-validated atlas",
+  "description": "Spatial AI for manipulation / aerial / driving / marine — 232 dissection / 232 篇深度解析 / 5-axis ontology v3.2 / GitHub-validated atlas",
   "colors": {
     "primary": "#0EA5E9",
     "light": "#38BDF8",
@@ -350,6 +350,7 @@
               "foundations/world-model/panoworld_real_world_panoramic_generation_dissection.md",
               "foundations/world-model/polygmap_a_perceptive_locomotion_framework_for_hum_dissection.md",
               "foundations/world-model/sling2sim2real_one_shot_elastic_system_identificat_dissection.md",
+              "foundations/world-model/trust_aware_sequential_decision_making_and_rollout_dissection.md",
               "foundations/world-model/variational_neural_belief_parameterizations_for_ro_dissection.md",
               "foundations/world-model/zero_shot_sim2real_transfer_for_magnet_based_tacti_dissection.md"
             ]
