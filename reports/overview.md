@@ -34,6 +34,7 @@ These mirror VLA-Handbook's `reports/` layout. 管線程式 [`scripts/pulsar/`](
 | 日报 | 2026-12-16 | [阅读](./spatial-daily/2026-12-16.md) |
 | 日报 | 2026-12-15 | [阅读](./spatial-daily/2026-12-15.md) |
 | 日报 | 2026-12-14 | [阅读](./spatial-daily/2026-12-14.md) |
+| 周报 | 2026-W53 | [阅读](./weekly/2026-W53.md) |
 | 周报 | 2026-W52 | [阅读](./weekly/2026-W52.md) |
 | 周报 | 2026-W51 | [阅读](./weekly/2026-W51.md) |
 | 周报 | 2026-W50 | [阅读](./weekly/2026-W50.md) |
